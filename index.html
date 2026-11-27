@@ -1954,7 +1954,7 @@ async function makeParcel(t,pi,circle,size){
   let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;circle.forEach(([x,y])=>{x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)});
   let w=Math.max(x1-x0,6),h=Math.max(y1-y0,6);const cx=(x0+x1)/2,cy=(y0+y1)/2;
   // include surrounding land: parcel fills ~half the picture; keep a near-square shape
-  let side=Math.max(w,h)*2;let cw=Math.max(side,w*1.9),ch=Math.max(side*0.95,h*1.9);
+  let side=Math.max(w,h)*1.45;let cw=Math.max(side,w*1.45),ch=Math.max(side*1.05,h*1.45);
   cw=Math.min(cw,size.w);ch=Math.min(ch,size.h);
   let crop={x:Math.min(Math.max(0,cx-cw/2),size.w-cw),y:Math.min(Math.max(0,cy-ch/2),size.h-ch),w:cw,h:ch};
   // copy of the full page with the circle
@@ -1962,7 +1962,7 @@ async function makeParcel(t,pi,circle,size){
   let ctx=c1.getContext('2d');ctx.strokeStyle='#ff1f1f';ctx.lineWidth=5;ctx.lineJoin=ctx.lineCap='round';strokePath(ctx,circle,s1,s1);ctx.closePath();ctx.stroke();
   const pageImg=await canvasToPhoto(c1,0.82);
   // enlarged parcel (re-rendered from the vector map, so roads and parcel edges stay sharp)
-  const W=1600;const s2=Math.min(W/crop.w,18);const c2=document.createElement('canvas');
+  const W=2400;const s2=Math.min(W/crop.w,26);const c2=document.createElement('canvas');
   await renderPageTo(c2,pi,s2,crop.x,crop.y,crop.w*s2,crop.h*s2);
   ctx=c2.getContext('2d');ctx.strokeStyle='rgba(255,31,31,.9)';ctx.lineWidth=Math.max(3,c2.width/320);ctx.setLineDash([c2.width/60,c2.width/90]);ctx.lineJoin=ctx.lineCap='round';strokePath(ctx,circle,s2,s2,crop.x,crop.y);ctx.closePath();ctx.stroke();
   const baseImg=await canvasToPhoto(c2,0.88);
@@ -1976,10 +1976,10 @@ async function makeParcel(t,pi,circle,size){
 /* ---------- parcel sketch editor ---------- */
 function openSketch(t,P,isNew){
   P.order=P.order||[];
-  const ov=fullOverlay(`<div class="fohead"><button class="btn sm pri" id="skDone">✓ Done</button><div style="flex:1;text-align:center;min-width:0"><b id="skTitle" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block">${esc(P.name||'Map '+P.map+' parcel')}</b><div class="xs mu">Map ${esc(P.map)}${P.counties.length?' · '+esc(P.counties.join(', '))+' Co.':''}</div></div><button class="btn sm" id="skPage">Atlas page</button></div>
+  const ov=fullOverlay(`<div class="fohead"><button class="btn sm pri" id="skDone">✓ Done</button><div style="flex:1;text-align:center;min-width:0"><b id="skTitle" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block">${esc(P.name||'Map '+P.map+' parcel')}</b><div class="xs mu">Map ${esc(P.map)}${P.counties.length?' · '+esc(P.counties.join(', '))+' Co.':''}</div></div><button class="icon-btn" id="skOut">−</button><button class="icon-btn" id="skIn">＋</button></div>
     <div class="fohint" id="skHint"></div>
     <div class="foscroll" id="skScroll">
-      <div id="skStage" style="position:relative"><img id="skBase" data-ph="${P.baseImg}" alt="" style="display:block;width:100%"><canvas id="skDraw" style="position:absolute;left:0;top:0"></canvas></div>
+      <div id="skMapBox" style="overflow:auto;-webkit-overflow-scrolling:touch;max-height:64vh;max-height:64dvh;background:#000"><div id="skStage" style="position:relative;width:100%"><img id="skBase" data-ph="${P.baseImg}" alt="" style="display:block;width:100%"><canvas id="skDraw" style="position:absolute;left:0;top:0"></canvas></div></div>
       <div class="xs mu" style="padding:6px 12px">${PMARKS.map(m=>`${m[1]} ${m[2]}`).join(' · ')}</div>
       <div style="padding:4px 14px 30px">
         <label class="f"><span>Parcel name</span><input id="skName" value="${esc(P.name)}" placeholder="e.g. Road K walk-in, Map ${esc(P.map)} E3"></label>
@@ -1988,7 +1988,8 @@ function openSketch(t,P,isNew){
         <label class="f" style="margin-top:14px"><span>Surrounding land</span></label>
         <div class="grid2">${['N','E','S','W'].map(d=>`<label class="f"><span>${{N:'North',E:'East',S:'South',W:'West'}[d]}</span><select data-ar="${d}"><option value=""></option>${PARCEL_CROPS.map(c=>`<option ${P.around[d]===c?'selected':''}>${esc(c)}</option>`).join('')}<option ${P.around[d]==='Road'?'selected':''}>Road</option><option ${P.around[d]==='Farmstead'?'selected':''}>Farmstead</option>${P.around[d]&&![...PARCEL_CROPS,'Road','Farmstead'].includes(P.around[d])?`<option selected>${esc(P.around[d])}</option>`:''}</select></label>`).join('')}</div>
         <label class="f" style="margin-top:14px"><span>Notes</span><textarea id="skNotes" placeholder="Access, where birds held, wind, what to try next time…">${esc(P.notes)}</textarea></label>
-        <div class="row" style="margin-top:14px"><button class="btn" id="skShare" style="flex:1">💾 Save picture</button><button class="btn dan" id="skDel" style="flex:1">Delete parcel</button></div>
+        <button class="btn full" id="skPage" style="margin-top:14px">🗺️ View the atlas page with your circle</button>
+        <div class="row" style="margin-top:10px"><button class="btn" id="skShare" style="flex:1">💾 Save picture</button><button class="btn dan" id="skDel" style="flex:1">Delete parcel</button></div>
       </div>
     </div>
     <div class="fofoot" style="flex-direction:column;gap:8px">
@@ -1997,12 +1998,18 @@ function openSketch(t,P,isNew){
     </div>`);
   const Q=s=>ov.querySelector(s);
   hydratePhotos(ov);
-  let tool='move',color=P.lastColor||ROUTE_COLORS[0],crop=PARCEL_CROPS[0],cur=null;
+  let tool='move',color=P.lastColor||ROUTE_COLORS[0],crop=PARCEL_CROPS[0],cur=null,zoom=1;
   const img=Q('#skBase'),dc=Q('#skDraw');
   const HINT={move:'Drag to scroll. Pick a tool below to draw on the parcel.',route:'Draw where you walked with your finger. Pick a color above.',label:'Pick a crop above, then tap the map where it is.',erase:'Tap a line, marker or label to remove it.'};
   const W=()=>img.clientWidth||1,H=()=>img.clientHeight||1;
-  const redraw=()=>{const dpr=Math.min(devicePixelRatio||1,2);dc.width=Math.round(W()*dpr);dc.height=Math.round(H()*dpr);dc.style.width=W()+'px';dc.style.height=H()+'px';paintSketch(dc.getContext('2d'),P,dc.width,dc.height,cur)};
+  const redraw=()=>{const dpr=Math.min(devicePixelRatio||1,2,Math.sqrt(14e6/Math.max(1,W()*H())));dc.width=Math.round(W()*dpr);dc.height=Math.round(H()*dpr);dc.style.width=W()+'px';dc.style.height=H()+'px';paintSketch(dc.getContext('2d'),P,dc.width,dc.height,cur)};
   img.onload=redraw;if(img.complete&&img.naturalWidth)redraw();
+  const sc=Q('#skMapBox'),stg=Q('#skStage');
+  const setZoom=z=>{const cx=(sc.scrollLeft+sc.clientWidth/2)/Math.max(1,stg.clientWidth),cy=(sc.scrollTop+Math.min(sc.clientHeight,stg.clientHeight)/2)/Math.max(1,stg.clientHeight);
+    zoom=Math.max(1,Math.min(5,Math.round(z*100)/100));stg.style.width=zoom*100+'%';redraw();
+    sc.scrollLeft=cx*stg.clientWidth-sc.clientWidth/2;sc.scrollTop=cy*stg.clientHeight-Math.min(sc.clientHeight,stg.clientHeight)/2;
+    Q('#skOut').disabled=zoom<=1;Q('#skIn').disabled=zoom>=5;Q('#skHint').textContent=zoom<=1?(HINT[tool]||''):`Zoomed ${zoom.toFixed(1)}× — pins and lines you add now are smaller, so more fit. Use ✋ Move to drag around.`};
+  Q('#skIn').onclick=()=>setZoom(zoom*1.6);Q('#skOut').onclick=()=>setZoom(zoom/1.6);Q('#skOut').disabled=true;
   const setTool=k=>{if(k==='undo'){const o=P.order.pop();if(o){P[o].pop();save();redraw()}else toast('Nothing to undo',[],1500);return}
     tool=k;$$('[data-tool]',ov).forEach(b=>b.classList.toggle('on',b.dataset.tool===k));
     dc.style.touchAction=k==='move'?'auto':'none';dc.style.pointerEvents=k==='move'?'none':'auto';
@@ -2017,10 +2024,10 @@ function openSketch(t,P,isNew){
   $$('[data-tool]',ov).forEach(b=>b.onclick=()=>setTool(b.dataset.tool));
   const pt=e=>{const r=dc.getBoundingClientRect();return[+((e.clientX-r.left)/r.width).toFixed(4),+((e.clientY-r.top)/r.height).toFixed(4)]};
   dc.addEventListener('pointerdown',e=>{if(tool==='move')return;e.preventDefault();const p=pt(e);
-    if(tool==='route'){dc.setPointerCapture(e.pointerId);cur={c:color,pts:[p]};redraw();return}
-    if(tool==='label'){P.labels.push({text:crop,x:p[0],y:p[1]});P.order.push('labels');save();redraw();vib();return}
-    if(tool==='erase'){eraseAt(P,p,W()/H());save();redraw();return}
-    const m=PMARKS.find(m=>m[0]===tool);if(m){P.marks.push({t:m[0],x:p[0],y:p[1]});P.order.push('marks');save();redraw();vib()}});
+    if(tool==='route'){dc.setPointerCapture(e.pointerId);cur={c:color,pts:[p],s:+(0.01/zoom).toFixed(5)};redraw();return}
+    if(tool==='label'){P.labels.push({text:crop,x:p[0],y:p[1],s:+(0.01/zoom).toFixed(5)});P.order.push('labels');save();redraw();vib();return}
+    if(tool==='erase'){eraseAt(P,p,W()/H(),zoom);save();redraw();return}
+    const m=PMARKS.find(m=>m[0]===tool);if(m){P.marks.push({t:m[0],x:p[0],y:p[1],s:+(0.01/zoom).toFixed(5)});P.order.push('marks');save();redraw();vib()}});
   dc.addEventListener('pointermove',e=>{if(!cur)return;e.preventDefault();cur.pts.push(pt(e));redraw()});
   const up=()=>{if(!cur)return;if(cur.pts.length>1){P.strokes.push(cur);P.order.push('strokes');save()}cur=null;redraw()};
   dc.addEventListener('pointerup',up);dc.addEventListener('pointercancel',up);
@@ -2045,13 +2052,13 @@ function openSketch(t,P,isNew){
   if(isNew)toast('Parcel enlarged — draw your route, drop markers, label crops',[],4000);
 }
 function paintSketch(ctx,P,w,h,cur,keep){
-  if(!keep)ctx.clearRect(0,0,w,h);const u=w/100;
-  [...P.strokes,...(cur?[cur]:[])].forEach(s=>{ctx.lineJoin=ctx.lineCap='round';ctx.strokeStyle='rgba(0,0,0,.55)';ctx.lineWidth=u*1.3;strokePath(ctx,s.pts,w,h);ctx.strokeStyle=s.c;ctx.lineWidth=u*0.8;strokePath(ctx,s.pts,w,h)});
-  P.labels.forEach(l=>{ctx.font=`800 ${u*3.6}px -apple-system,Segoe UI,Roboto,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=u*0.9;ctx.strokeStyle='rgba(0,0,0,.85)';ctx.strokeText(l.text,l.x*w,l.y*h);ctx.fillStyle='#fff';ctx.fillText(l.text,l.x*w,l.y*h)});
-  P.marks.forEach(m=>{const d=PMARKS.find(x=>x[0]===m.t)||PMARKS[0];const x=m.x*w,y=m.y*h,r=u*2.9;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle='rgba(255,255,255,.95)';ctx.fill();ctx.lineWidth=u*0.7;ctx.strokeStyle=d[3]==='#ffffff'?'#333':d[3];ctx.stroke();
+  if(!keep)ctx.clearRect(0,0,w,h);const U=o=>w*(o&&o.s||0.01);
+  [...P.strokes,...(cur?[cur]:[])].forEach(s=>{const u=U(s);ctx.lineJoin=ctx.lineCap='round';ctx.strokeStyle='rgba(0,0,0,.55)';ctx.lineWidth=u*1.3;strokePath(ctx,s.pts,w,h);ctx.strokeStyle=s.c;ctx.lineWidth=u*0.8;strokePath(ctx,s.pts,w,h)});
+  P.labels.forEach(l=>{const u=U(l);ctx.font=`800 ${u*3.6}px -apple-system,Segoe UI,Roboto,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=u*0.9;ctx.strokeStyle='rgba(0,0,0,.85)';ctx.strokeText(l.text,l.x*w,l.y*h);ctx.fillStyle='#fff';ctx.fillText(l.text,l.x*w,l.y*h)});
+  P.marks.forEach(m=>{const u=U(m);const d=PMARKS.find(x=>x[0]===m.t)||PMARKS[0];const x=m.x*w,y=m.y*h,r=u*2.9;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle='rgba(255,255,255,.95)';ctx.fill();ctx.lineWidth=u*0.7;ctx.strokeStyle=d[3]==='#ffffff'?'#333':d[3];ctx.stroke();
     ctx.font=`${u*3.2}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=d[0]==='missed'?'#333':'#000';ctx.fillText(d[1],x,y+u*0.2)});
 }
-function eraseAt(P,p,ar){const d2=(a,b)=>((a[0]-b[0])*ar)**2+(a[1]-b[1])**2;const lim=0.035**2;let best=null,bd=lim;
+function eraseAt(P,p,ar,z=1){const d2=(a,b)=>((a[0]-b[0])*ar)**2+(a[1]-b[1])**2;const lim=(0.035/z)**2;let best=null,bd=lim;
   P.marks.forEach((m,i)=>{const d=d2([m.x,m.y],p);if(d<bd){bd=d;best=['marks',i]}});
   P.labels.forEach((m,i)=>{const d=d2([m.x,m.y],p);if(d<bd){bd=d;best=['labels',i]}});
   P.strokes.forEach((s,i)=>s.pts.forEach(q=>{const d=d2(q,p);if(d<bd){bd=d;best=['strokes',i]}}));
