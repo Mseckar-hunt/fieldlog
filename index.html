@@ -1994,7 +1994,7 @@ function openSketch(t,P,isNew){
     </div>
     <div class="fofoot" style="flex-direction:column;gap:8px">
       <div id="skSub" class="scroll-x" style="display:none"></div>
-      <div class="scroll-x" id="skTools">${[['move','✋','Move'],['route','✏️','Route'],...PMARKS.map(m=>[m[0],m[1],m[2]]),['label','🌾','Crop label'],['erase','🧽','Erase'],['undo','↶','Undo']].map(([k,e,l])=>`<button class="tool" data-tool="${k}"><b>${e}</b>${esc(l)}</button>`).join('')}</div>
+      <div style="display:flex;gap:8px;width:100%;align-items:stretch"><button class="tool" id="skUndo" style="border-color:var(--ac)"><b>↶</b><span id="skUndoN">Undo</span></button><button class="tool" id="skRedo" style="min-width:52px"><b>↷</b>Redo</button><div class="scroll-x" id="skTools" style="flex:1;min-width:0">${[['move','✋','Move'],['route','✏️','Route'],...PMARKS.map(m=>[m[0],m[1],m[2]]),['label','🌾','Crop label'],['erase','🧽','Erase']].map(([k,e,l])=>`<button class="tool" data-tool="${k}"><b>${e}</b>${esc(l)}</button>`).join('')}</div></div>
     </div>`);
   const Q=s=>ov.querySelector(s);
   hydratePhotos(ov);
@@ -2002,7 +2002,7 @@ function openSketch(t,P,isNew){
   const img=Q('#skBase'),dc=Q('#skDraw');
   const HINT={move:'Drag to scroll. Pick a tool below to draw on the parcel.',route:'Draw where you walked with your finger. Pick a color above.',label:'Pick a crop above, then tap the map where it is.',erase:'Tap a line, marker or label to remove it.'};
   const W=()=>img.clientWidth||1,H=()=>img.clientHeight||1;
-  const redraw=()=>{const dpr=Math.min(devicePixelRatio||1,2,Math.sqrt(14e6/Math.max(1,W()*H())));dc.width=Math.round(W()*dpr);dc.height=Math.round(H()*dpr);dc.style.width=W()+'px';dc.style.height=H()+'px';paintSketch(dc.getContext('2d'),P,dc.width,dc.height,cur)};
+  const redraw=()=>{try{updUndo()}catch(e){}const dpr=Math.min(devicePixelRatio||1,2,Math.sqrt(14e6/Math.max(1,W()*H())));dc.width=Math.round(W()*dpr);dc.height=Math.round(H()*dpr);dc.style.width=W()+'px';dc.style.height=H()+'px';paintSketch(dc.getContext('2d'),P,dc.width,dc.height,cur)};
   img.onload=redraw;if(img.complete&&img.naturalWidth)redraw();
   const sc=Q('#skMapBox'),stg=Q('#skStage');
   const setZoom=z=>{const cx=(sc.scrollLeft+sc.clientWidth/2)/Math.max(1,stg.clientWidth),cy=(sc.scrollTop+Math.min(sc.clientHeight,stg.clientHeight)/2)/Math.max(1,stg.clientHeight);
@@ -2010,7 +2010,13 @@ function openSketch(t,P,isNew){
     sc.scrollLeft=cx*stg.clientWidth-sc.clientWidth/2;sc.scrollTop=cy*stg.clientHeight-Math.min(sc.clientHeight,stg.clientHeight)/2;
     Q('#skOut').disabled=zoom<=1;Q('#skIn').disabled=zoom>=5;Q('#skHint').textContent=zoom<=1?(HINT[tool]||''):`Zoomed ${zoom.toFixed(1)}× — pins and lines you add now are smaller, so more fit. Use ✋ Move to drag around.`};
   Q('#skIn').onclick=()=>setZoom(zoom*1.6);Q('#skOut').onclick=()=>setZoom(zoom/1.6);Q('#skOut').disabled=true;
-  const setTool=k=>{if(k==='undo'){const o=P.order.pop();if(o){P[o].pop();save();redraw()}else toast('Nothing to undo',[],1500);return}
+  const redo=[];
+  const what=(k,it)=>k==='strokes'?'line':k==='labels'?`“${it.text}” label`:((PMARKS.find(m=>m[0]===it.t)||[,'',''])[2]+' marker').toLowerCase();
+  const updUndo=()=>{const n=P.order.length;Q('#skUndoN').textContent=n?`Undo (${n})`:'Undo';Q('#skUndo').disabled=!n;Q('#skRedo').disabled=!redo.length;Q('#skUndo').style.opacity=n?1:.45;Q('#skRedo').style.opacity=redo.length?1:.45};
+  Q('#skUndo').onclick=()=>{const o=P.order.pop();if(!o){toast('Nothing to undo',[],1500);return}const it=P[o].pop();redo.push([o,it]);save();redraw();vib();toast(`Removed ${what(o,it)}`,[],1400)};
+  Q('#skRedo').onclick=()=>{const r=redo.pop();if(!r)return;P[r[0]].push(r[1]);P.order.push(r[0]);save();redraw();toast(`Put back ${what(r[0],r[1])}`,[],1400)};
+  const added=()=>{redo.length=0};
+  const setTool=k=>{
     tool=k;$$('[data-tool]',ov).forEach(b=>b.classList.toggle('on',b.dataset.tool===k));
     dc.style.touchAction=k==='move'?'auto':'none';dc.style.pointerEvents=k==='move'?'none':'auto';
     const sub=Q('#skSub');
@@ -2025,11 +2031,11 @@ function openSketch(t,P,isNew){
   const pt=e=>{const r=dc.getBoundingClientRect();return[+((e.clientX-r.left)/r.width).toFixed(4),+((e.clientY-r.top)/r.height).toFixed(4)]};
   dc.addEventListener('pointerdown',e=>{if(tool==='move')return;e.preventDefault();const p=pt(e);
     if(tool==='route'){dc.setPointerCapture(e.pointerId);cur={c:color,pts:[p],s:+(0.01/zoom).toFixed(5)};redraw();return}
-    if(tool==='label'){P.labels.push({text:crop,x:p[0],y:p[1],s:+(0.01/zoom).toFixed(5)});P.order.push('labels');save();redraw();vib();return}
+    if(tool==='label'){P.labels.push({text:crop,x:p[0],y:p[1],s:+(0.01/zoom).toFixed(5)});P.order.push('labels');added();save();redraw();vib();return}
     if(tool==='erase'){eraseAt(P,p,W()/H(),zoom);save();redraw();return}
-    const m=PMARKS.find(m=>m[0]===tool);if(m){P.marks.push({t:m[0],x:p[0],y:p[1],s:+(0.01/zoom).toFixed(5)});P.order.push('marks');save();redraw();vib()}});
+    const m=PMARKS.find(m=>m[0]===tool);if(m){P.marks.push({t:m[0],x:p[0],y:p[1],s:+(0.01/zoom).toFixed(5)});P.order.push('marks');added();save();redraw();vib()}});
   dc.addEventListener('pointermove',e=>{if(!cur)return;e.preventDefault();cur.pts.push(pt(e));redraw()});
-  const up=()=>{if(!cur)return;if(cur.pts.length>1){P.strokes.push(cur);P.order.push('strokes');save()}cur=null;redraw()};
+  const up=()=>{if(!cur)return;if(cur.pts.length>1){P.strokes.push(cur);P.order.push('strokes');added();save()}cur=null;redraw()};
   dc.addEventListener('pointerup',up);dc.addEventListener('pointercancel',up);
   // form
   const cropSet=new Set((P.crops||[]).filter(c=>PARCEL_CROPS.includes(c)));
