@@ -1997,7 +1997,7 @@ async function makeParcel(t,pi,circle,size,hunt){
 /* ---------- parcel sketch editor ---------- */
 function openSketch(t,P,isNew){
   P.order=P.order||[];
-  const ov=fullOverlay(`<div class="fohead"><button class="btn sm pri" id="skDone">✓ Done</button><div style="flex:1;text-align:center;min-width:0"><b id="skTitle" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block">${esc(P.name||'Map '+P.map+' parcel')}</b><div class="xs mu">Map ${esc(P.map)}${P.counties.length?' · '+esc(P.counties.join(', '))+' Co.':''}</div></div><button class="icon-btn" id="skOut">−</button><button class="icon-btn" id="skIn">＋</button></div>
+  const ov=fullOverlay(`<div class="fohead"><button class="btn sm pri" id="skDone">✓ Save &amp; close</button><div style="flex:1;text-align:center;min-width:0"><b id="skTitle" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block">${esc(P.name||'Map '+P.map+' parcel')}</b><div class="xs mu">Map ${esc(P.map)}${P.counties.length?' · '+esc(P.counties.join(', '))+' Co.':''}</div></div><button class="icon-btn" id="skOut">−</button><button class="icon-btn" id="skIn">＋</button></div>
     <div class="fohint" id="skHint"></div>
     <div class="foscroll" id="skScroll">
       <div id="skMapBox" style="overflow:auto;-webkit-overflow-scrolling:touch;max-height:64vh;max-height:64dvh;background:#000"><div id="skStage" style="position:relative;width:100%"><img id="skBase" data-ph="${P.baseImg}" alt="" style="display:block;width:100%"><canvas id="skDraw" style="position:absolute;left:0;top:0"></canvas></div></div>
@@ -2011,7 +2011,9 @@ function openSketch(t,P,isNew){
         <label class="f" style="margin-top:14px"><span>Notes</span><textarea id="skNotes" placeholder="Access, where birds held, wind, what to try next time…">${esc(P.notes)}</textarea></label>
         <button class="btn full" id="skPage" style="margin-top:14px">🗺️ View the atlas page with your circle</button>
         ${P.placeId&&place(P.placeId)?`<button class="btn full" id="skHist" style="margin-top:8px">📊 This parcel's history (${placeVisits(P.placeId).length} hunt${placeVisits(P.placeId).length>1?'s':''})</button>`:''}
-        <div class="row" style="margin-top:10px"><button class="btn" id="skShare" style="flex:1">💾 Save picture</button><button class="btn dan" id="skDel" style="flex:1">Delete parcel</button></div>
+        <button class="btn pri full" id="skDone2" style="margin-top:14px;min-height:54px;font-size:17px">✓ Save &amp; close</button>
+        <div class="xs mu" style="margin-top:6px;text-align:center">Your drawing is saved in Field Log automatically as you go.</div>
+        <div class="row" style="margin-top:12px"><button class="btn" id="skShare" style="flex:1">📤 Send to Photos / text…</button><button class="btn dan" id="skDel" style="flex:1">Delete parcel</button></div>
       </div>
     </div>
     <div class="fofoot" style="flex-direction:column;gap:8px">
@@ -2076,6 +2078,7 @@ function openSketch(t,P,isNew){
     save();if(isNew&&S.active===t.id&&P.name&&!P.huntId&&t.type!=='upland'&&!curField(t))setField(t,P.name);return true};
   Q('#skDone').onclick=async()=>{Q('#skDone').disabled=true;await finish();ov.close();if(route().id===t.id)render();toast('Parcel saved',[],2000)};
   if(Q('#skHist'))Q('#skHist').onclick=async()=>{await finish();ov.close();go('place-'+P.placeId)};
+  Q('#skDone2').onclick=()=>Q('#skDone').click();
   Q('#skPage').onclick=()=>showImage(P.pageImg,`Map ${P.map} — atlas page`);
   Q('#skShare').onclick=async()=>{await finish();const b=await PDB.get(P.comp).catch(()=>null);if(!b)return;const nm=`parcel-${(P.name||'map-'+P.map).replace(/[^\w-]+/g,'-')}-${t.date}.jpg`;
     try{const f=new File([b],nm,{type:'image/jpeg'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:nm});return}}catch(e){if(e&&e.name==='AbortError')return}
