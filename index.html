@@ -783,6 +783,25 @@ nav a.on{color:var(--ac)}
 .apcard canvas{width:100%;height:auto;border-radius:6px;background:#dfe6d8;aspect-ratio:562/730}
 .mapspot{position:absolute;transform:translate(-50%,-50%);min-width:34px;height:34px;border-radius:17px;background:#ff3b1f;color:#fff;font-weight:800;font-size:16px;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.5);padding:0 8px}
 .mapspot.cold{background:#555;font-size:13px;min-width:28px;height:28px}
+a.btn{color:var(--tx)}
+body:has(.abar) #toast{bottom:calc(150px + var(--sb))}
+.abar{position:fixed;left:0;right:0;bottom:calc(66px + var(--sb));z-index:950;display:flex;gap:8px;padding:8px 10px;background:rgba(17,21,15,.97);border-top:1px solid var(--line);max-width:720px;margin:0 auto}
+.abar button{flex:1;min-height:56px;border-radius:14px;background:var(--card2);border:1px solid var(--line);font-weight:800;font-size:16px}
+.abar button.pri{background:var(--ac);border-color:var(--ac);color:#1a0d04;font-size:18px}
+.hunt{background:var(--card);border:1px solid var(--line);border-radius:var(--r);margin-bottom:10px;overflow:hidden}
+.hunt.now{border-color:#4f7a33}
+.hhead{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:10px 12px}
+.hhead img,.hhead .hn{width:52px;height:52px;border-radius:10px;object-fit:cover;flex:none;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800}
+.hhead .chev{font-size:18px;color:var(--mu);padding-left:4px}
+.hacts{display:flex;gap:8px;flex-wrap:wrap;padding:0 12px 8px}
+.hbody{padding:0 8px 6px;border-top:1px solid #1d241a}
+.frow{display:flex;align-items:stretch;gap:4px;border-bottom:1px solid #1d241a;transition:background .6s}
+.frow:last-child{border-bottom:0}
+.frow .ftxt{flex:1;text-align:left;padding:9px 4px;font-size:15px;line-height:1.35}
+.frow .ftxt .tm{display:inline-block;min-width:62px;color:var(--mu);font-size:13px}
+.frow .ib{flex:none;width:44px;border-radius:10px;color:var(--mu);font-size:17px}
+.frow .ib:active{background:var(--card2)}
+.frow.hl{background:#3a2a12}
 .tb.flash{animation:flash .35s}
 @keyframes flash{0%{background:var(--ac)}100%{}}
 .hv{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:11px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line);margin-bottom:7px}
@@ -1153,7 +1172,7 @@ function vTrip(t){
   const ty=TYPES[t.type],live=S.active===t.id;
   const hasWx=t.wx&&(t.wx.temp!=null&&t.wx.temp!==''||t.wx.sky||t.wx.wind!=null&&t.wx.wind!=='');
   return`<div class="wrap">
-  <div class="top"><a href="#home" class="icon-btn" style="text-decoration:none">‹</a><div class="grow"><div style="font-weight:800;font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${ty.i} ${esc(tripName(t))}</div><div class="sm mu">${esc(typeLabel(t))} · ${fmtDate(t.date)}${t.start?' · '+fmtHM(t.start):''}${t.end?'–'+fmtHM(t.end):''}</div></div>${live?`<span class="pill live">LIVE</span>`:''}</div>
+  ${tripNavHtml(t)}<div class="top"><a href="#home" class="btn sm" style="text-decoration:none;flex:none">‹ Trips</a><div class="grow"><div style="font-weight:800;font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${ty.i} ${esc(tripName(t))}</div><div class="sm mu">${esc(typeLabel(t))} · ${fmtDate(t.date)}${t.start?' · '+fmtHM(t.start):''}${t.end?'–'+fmtHM(t.end):''}</div></div>${live?`<span class="pill live">LIVE</span>`:''}</div>
   <button class="wxline" data-a="tab" data-tab="details">${hasWx?wxShort(t.wx):t.wxPending?'<span>🌤 Weather will fill in when you have signal — or tap to enter it</span>':'<span>🌤 Tap to add weather</span>'}${live?' '+gpsBadge():''}</button>
   <div class="tabs">${[['log','Log'],['details','Details'],['map','Map'],...(TYPES[t.type].g==='hunt'?[['parcels','Parcels']]:[])].map(([k,l])=>`<button class="${ui.tab===k?'on':''}" data-a="tab" data-tab="${k}">${l}</button>`).join('')}</div>
   <div id="tabbody">${ui.tab==='log'?vLog(t):ui.tab==='details'?vDetails(t):ui.tab==='parcels'?vParcels(t):vTripMap(t)}</div>
@@ -1161,6 +1180,7 @@ function vTrip(t){
 }
 function suggestHtml(t){if(S.active!==t.id||!pos)return'';const s=spotAt(pos.lat,pos.lng);if(!s||s.name===curField(t))return'';return`<button class="suggest" data-a="setfield" data-name="${esc(s.name)}" data-sid="${s.id}">📍 You're at <b>${esc(s.name)}</b> — tap to switch field</button>`}
 function vLog(t){
+  if(hasFlow(t))return vLogFlow(t);
   const ty=TYPES[t.type],live=S.active===t.id,cf=t.fields.find(f=>!f.end);
   const cnt={};const inc=(k,n=1)=>cnt[k]=(cnt[k]||0)+n;
   t.events.forEach(e=>{if(e.k==='spread')return;if(!e.fl){inc(e.k);return}if(flowCounts(t,e,inc))return;const f=e.fl;if(f.how==='pointed')inc('point');const sp=f.sp||'';const m=sp==='Roosters & hens'?'mixed':sp==='Rooster'?(f.shot==='Out of range'?'rooster_out':'rooster_in'):sp==='Hen'?'hen':/quail/i.test(sp)?'quail':/hun|chukar/i.test(sp)?'partridge':/grouse|sharptail/i.test(sp)?'grouse':sp?'other':'';if(m)inc(m);if(f.shot==='Missed')inc('missed');if(f.fell)inc('killed',f.fell)});
@@ -1189,7 +1209,7 @@ function timelineHtml(t){
   const items=[...t.events.map(e=>({t:e.t,e})),...t.fields.map(f=>({t:f.start,f}))].sort((a,b)=>b.t-a.t);
   if(!items.length)return`<div class="sm mu">Nothing logged yet. Each tap above is saved here with the time${S.active===t.id?' and GPS spot':''}.</div>`;
   return`<div class="tl">${items.map(it=>it.f?`<div style="padding:7px 0;border-bottom:1px solid #1d241a"><span class="tm">${fmtT(it.t)}</span><span class="dot field"></span><b>${esc(it.f.name)}</b>${it.f.dogs&&it.f.dogs.length?' <span class="sm">🐕 '+esc(it.f.dogs.join(', '))+'</span>':''} <span class="mu sm">${it.f.end?'('+fmtT(it.f.start)+'–'+fmtT(it.f.end)+')':'(current)'}</span></div>`
-    :`<button data-a="editev" data-id="${it.e.id}"><span class="tm">${fmtT(it.t)}</span><span class="dot ${it.e.c}"></span>${esc(evLabel(it.e))}${it.e.field?`<span class="fe">${esc(it.e.field)}</span>`:''}${it.e.lat!=null?' <span class="xs mu">📍</span>':''}${it.e.photos&&it.e.photos.length?' <span class="xs">📷</span>':''}${it.e.note?`<div class="sm mu" style="padding-left:66px">${esc(it.e.note)}</div>`:''}</button>`).join('')}</div>`;
+    :entryRow(t,it.e)).join('')}</div>`;
 }
 function updateLog(t){if(route().id!==t.id||ui.tab!=='log')return;const tb=$('#tabbody');if(tb){const y=window.scrollY;tb.innerHTML=vLog(t);startFlow(t);window.scrollTo(0,y)}}
 
@@ -1430,7 +1450,7 @@ function savedPanel(t){const sv=ui.saved[t.id];const host=$('#flBody');const nou
   $('#svNext').onclick=()=>{delete ui.saved[t.id];startFlow(t);const c=$('#flBody');if(c){const r=c.parentElement.getBoundingClientRect();if(r.top<0||r.top>innerHeight*0.5)window.scrollBy({top:r.top-10,behavior:'smooth'})}};
   $('#svUndo').onclick=()=>{const ids=new Set(sv.ids);t.events=t.events.filter(x=>!ids.has(x.id));delete ui.saved[t.id];save();updateLog(t);toast(`${cap(noun)} removed`)};
 }
-function startFlow(t){if(!$('#flBody'))return;if(t.type==='upland'&&!ui.flows[t.id]&&!ui.saved[t.id]){if(ui.huntDone[t.id]){huntDonePanel(t);return}if(!curHunt(t)){huntStartPanel(t);return}}if(ui.saved[t.id]&&!ui.flows[t.id]){savedPanel(t);return}if(t.type==='upland')openFlush(t);else if(BG[t.type])openBigGame(t);else if(WF[t.type])openWaterfowl(t)}
+function startFlow(t){}
 const hasFlow=t=>['upland','deer','elk','waterfowl','goose'].includes(t.type);
 
 /* ---- upland ---- */
@@ -1447,20 +1467,13 @@ function openFlush(t){
     {sec:'Shot',id:'shot',q:'Did you shoot?',type:'one',opts:f=>{const o=[['No shot','No shot'],['Out of range','Out of range'],['Missed','Missed','miss'],['Fell','Bird fell','kill']];const n=f.sp==='Roosters & hens'?(f.nr||1):(parseInt(f.n)||1);if(n>1)for(let k=2;k<=Math.min(n,4);k++)o.push(['Fell'+k,k+' fell','kill']);return o},set:(f,v)=>{if(v.startsWith('Fell')){f.shot='Fell';f.fell=+(v.slice(4)||1)}else{f.shot=v;delete f.fell}}},
     {sec:'Retrieve',id:'ret',q:'Who retrieved it?',hint:'Pick the dog that brought it back.',type:'one',addDog:1,when:f=>f.shot==='Fell',opts:()=>[...dl().map(x=>[x+' retrieved',x+' retrieved']),...(dl().length?dl().map(x=>[x+' tracked',`${x} tracked & retrieved wounded bird`]):[['Dog tracked','Dog tracked & retrieved wounded bird']]),['I found it','I found it'],['Could not find','Could not find downed bird','miss']],set:(f,v)=>f.ret=v}
   ],flushText,f=>{
-    const dogs=dl();
-    if(f.how&&['pointed','tracked','nopoint'].includes(f.how)&&f.dog)f.dogsArr=f.dog.split(' & ');
-    if(f.ret&&/retrieved$/.test(f.ret))f.retDog=f.ret.replace(/ retrieved$/,'');
-    if(f.ret&&/ tracked$/.test(f.ret)){f.wtrack=1;const d=f.ret.replace(/ tracked$/,'');if(d!=='Dog')f.retDog=d}
-    const lost=f.ret==='Could not find';
-    const c=f.shot==='Fell'?(lost?'miss':'kill'):f.shot==='Missed'?'miss':/Rooster/.test(f.sp||'')?'hot':'';
-    const e=mkEvent(t,{k:'flush',l:f.sp||'Flush',c});e.fl=f;
-    if(f.shot==='Fell'&&!lost){const m=FL_SP[f.sp]||[f.sp||'Bird'];e.h={species:m[0],count:f.fell||1};if(m[1])e.h.sex=m[1];if(t.info.weapon)e.h.weapon=t.info.weapon}
-    e.dogs=[...dogs];
+    const dogs=dl();const e=mkEvent(t,{k:'flush',l:f.sp||'Flush',c:''});finalizeFlush(t,e,f,dogs);
     addAndToast(t,[e],f.text);
   });
 }
-function addAndToast(t,evs,text,after){const n=flowNum(t);evs.forEach(e=>t.events.push(e));ui.saved[t.id]={text,ids:evs.map(e=>e.id),n};save();vib();closeSheet();updateLog(t);
-  const c=$('#flBody');if(c){const r=c.parentElement.getBoundingClientRect();window.scrollBy({top:r.top-10,behavior:'smooth'})}
+function addAndToast(t,evs,text,after){evs.forEach(e=>t.events.push(e));delete ui.saved[t.id];delete ui.flows[t.id];ui.hl=evs[0].id;save();vib();closeFlowScreen();closeSheet();
+  const h=t.type==='upland'&&curHunt(t);if(h)ui.openHunts[h.id]=true;updateLog(t);flashHighlight();
+  toast('✓ Saved: '+text,[{l:'Undo',fn:()=>{const ids=new Set(evs.map(e=>e.id));t.events=t.events.filter(x=>!ids.has(x.id));save();updateLog(t)}}],6000);
   if(after)after()}
 
 /* ---- deer & elk ---- */
@@ -1583,6 +1596,7 @@ function openFlushEdit(t,e){
 const evLabel=e=>e.fl?e.fl.text:e.h?.species?e.l+': '+e.h.species:e.sp?e.l+': '+e.sp:e.l;
 function openEvent(t,id){
   const e=t.events.find(x=>x.id===id);if(!e)return;
+  if(e.fl&&!e.fl.flow&&e.k==='flush'){openFlushEditor(t,e);return}
   if(e.fl){openFlushEdit(t,e);return}
   if(e.h){openHarvest(t,e);return}
   const opts=t.type==='fishing'?[...tallyFor(t.type).filter(d=>!d.h&&d.c!=='sp'&&!['lost','bite','follow'].includes(d.k)),...FISH_OUT.filter(x=>!x[3]).map(([k,l,c])=>({k,l,c}))]:tallyFor(t.type).filter(d=>!d.h);
@@ -2173,7 +2187,7 @@ function huntStartPanel(t){
   $$('[data-hn]',host).forEach(b=>b.onclick=()=>{$('#hsName').value=b.dataset.hn;$$('[data-hn]',host).forEach(x=>x.classList.toggle('on',x===b))});
   $('#hsGo').onclick=()=>{const nm=$('#hsName').value.trim()||`Hunt ${n}`;const dv=$('#dogNew')&&$('#dogNew').value.trim();if(dv)sel.add(dv);
     const h=startHunt(t,nm,[...sel]);const pl=(S.places||[]).find(p=>p.name&&(p.name===nm||nm.startsWith(p.name+' (')));if(pl){h.placeId=pl.id;save()}
-    const tr=useTract||(here&&!isClosedKind(here)?here:null);if(tr)linkHuntToTract(t,h,tr);syncWakeLock();vib();updateLog(t);toast(`Hunt #${huntNo(t,h)} started — log flushes as they happen`,[],2500);
+    const tr=useTract||(here&&!isClosedKind(here)?here:null);if(tr)linkHuntToTract(t,h,tr);syncWakeLock();vib();closeFlowScreen();ui.openHunts[h.id]=true;updateLog(t);window.scrollTo({top:0,behavior:'smooth'});toast(`▶ Hunt #${huntNo(t,h)} started — tap ＋ Flush when birds get up`,[],3000);
     const c=$('#flBody');if(c){const r=c.parentElement.getBoundingClientRect();window.scrollBy({top:r.top-10,behavior:'smooth'})}};
 }
 function huntDonePanel(t){
@@ -2260,7 +2274,7 @@ function linkPlace(t,P,size,hunt){
   return pl;
 }
 /* one-time: give older parcels a place */
-(function migratePlaces(){let ch=false;S.trips.forEach(t=>(t.parcels||[]).forEach(P=>{if(P.placeId&&place(P.placeId))return;if(!P.circle)return;let pl=findPlaceFor(P);if(!pl)pl=newPlaceFrom(P,null);P.placeId=pl.id;ch=true;const h=P.huntId&&t.fields.find(f=>f.id===P.huntId);if(h)h.placeId=pl.id}));if(ch)save()})();
+(function migratePlaces(){let ch=false;S.trips.forEach(t=>(t.parcels||[]).forEach(P=>{if(P.noPlace||(P.placeId&&place(P.placeId)))return;if(!P.circle)return;let pl=findPlaceFor(P);if(!pl)pl=newPlaceFrom(P,null);P.placeId=pl.id;ch=true;const h=P.huntId&&t.fields.find(f=>f.id===P.huntId);if(h)h.placeId=pl.id}));if(ch)save()})();
 
 /* every visit (hunt or parcel) to a place, across all trips */
 function placeVisits(id){const out=[];
@@ -2348,7 +2362,7 @@ function vPlace(id){
   const edgeHist=bySea.map(([s,v])=>{const ps=v.map(x=>x.P).filter(Boolean);const tags=new Map();ps.forEach(p=>(p.labels||[]).filter(l=>l.kind==='edge').forEach(l=>tags.set(edgeDir(l),l.text)));
     const hunted=[...new Set(ps.flatMap(p=>(p.labels||[]).filter(l=>l.kind==='hunted').map(l=>l.text)))];return{s,edges:['N','E','S','W'].filter(d=>tags.has(d)).map(d=>`${d}: ${tags.get(d)}`),hunted}}).filter(x=>x.edges.length||x.hunted.length);
   const row=(label,st)=>`<tr><td><b>${esc(label)}</b></td><td class="n">${st.visits}</td><td class="n">${st.hrs.toFixed(1)}</td><td class="n">${st.fl}</td><td class="n">${st.birds}${st.roosters||st.hens?`<div class="xs mu">${st.roosters}R ${st.hens}H${st.quail?' '+st.quail+'Q':''}</div>`:''}</td><td class="n"><b>${st.down}</b></td><td class="n">${st.lost}</td><td class="n">${st.hrs>=0.1?(st.birds/st.hrs).toFixed(1):'–'}</td></tr>`;
-  return`<div class="wrap"><div class="top"><a href="#parcels" class="icon-btn" style="text-decoration:none">‹</a><div class="grow"><div style="font-weight:800;font-size:19px">${esc(placeName(pl))}</div><div class="sm mu">${esc(placeWhere(pl))} · ${vs.length} hunt${vs.length>1?'s':''} since ${fmtDate(vs[vs.length-1].t.date,{month:'short',year:'numeric'})}</div></div></div>
+  return`<div class="wrap">${placeNavHtml(id)}<div class="top"><a href="#parcels" class="btn sm" style="text-decoration:none;flex:none">‹ Parcels</a><div class="grow"><div style="font-weight:800;font-size:19px">${esc(placeName(pl))}</div><div class="sm mu">${esc(placeWhere(pl))} · ${vs.length} hunt${vs.length>1?'s':''} since ${fmtDate(vs[vs.length-1].t.date,{month:'short',year:'numeric'})}</div></div></div>
   ${P?`<img data-ph="${P.comp||P.baseImg}" alt="" data-a="placeimg" data-id="${P.id}" style="width:100%;border-radius:12px;display:block;border:1px solid var(--line)">`:''}
   ${pl.tract||vs.some(v=>v.h&&v.h.track&&v.h.track.length>1)?`<div class="pmapbox" data-place="${pl.id}" style="height:300px;border-radius:12px;overflow:hidden;border:1px solid var(--line);margin-top:10px"></div>`:''}
   ${pl.tract?`<div class="sm" style="margin-top:6px">🛰️ ${esc(TL(pl.tract.k).label)} #${esc(String(pl.tract.id).split(':')[1])} · ${esc([pl.tract.c?pl.tract.c+' Co.':'',pl.tract.a?pl.tract.a.toLocaleString()+' ac':'',accessInfo(pl.tract).range,pl.tract.aso?'Archery/shotshell only':''].filter(Boolean).join(' · '))}</div>`:''}
@@ -2366,7 +2380,8 @@ function vPlace(id){
       ${v.P&&v.P.notes?`<div class="sm" style="margin-top:6px">📝 ${esc(v.P.notes)}</div>`:''}
       ${ev.length?`<div class="tl" style="margin-top:6px">${ev.map(e=>`<div style="padding:4px 0;border-bottom:1px solid #1d241a" class="sm"><span class="tm">${fmtT(e.t)}</span>${esc(evLabel(e))}${e.note?` <span class="mu">— ${esc(e.note)}</span>`:''}</div>`).join('')}</div>`:''}
       ${v.t.notes?`<div class="xs mu" style="margin-top:6px">Trip notes: ${esc(v.t.notes)}</div>`:''}
-      ${v.P?`<button class="btn sm" style="margin-top:8px" data-a="placesketch" data-tid="${v.t.id}" data-id="${v.P.id}">🗺️ This hunt's parcel map</button>`:''}</div>`}).join('')}
+      <div class="row" style="margin-top:8px;flex-wrap:wrap">${v.P?`<button class="btn sm" data-a="placesketch" data-tid="${v.t.id}" data-id="${v.P.id}">🗺️ This hunt's parcel map</button>`:''}<button class="btn sm" data-a="unlinkvisit" data-pl="${id}" data-tid="${v.t.id}" data-hid="${v.h?v.h.id:''}" data-pid="${v.P?v.P.id:''}">Not this parcel</button></div></div>`}).join('')}
+  <button class="btn full" style="margin-top:14px" data-a="placemanage" data-id="${id}">⚙️ Merge or delete this parcel</button>
   </div>`;
 }
 
@@ -2512,6 +2527,168 @@ async function syncWakeLock(){const t=activeTrip();const want=S.settings.keepAwa
 document.addEventListener('visibilitychange',syncWakeLock);
 loadTracts();
 
+/* ================= Navigation: day view, bottom bar, full-screen logging, editors ================= */
+ui.openHunts={};ui.hl=null;
+let flowOv=null;
+function closeFlowScreen(){if(flowOv){const o=flowOv;flowOv=null;o.close()}}
+function flowTitle(t){const noun=cap(flowNoun(t));const h=t.type==='upland'?curHunt(t):null;const n=h?huntEvents(t,h).filter(e=>e.fl).length+1:t.events.filter(e=>e.fl&&e.k!=='spread').length+1;
+  return{title:`${noun} #${n}`,sub:h?`Hunt #${huntNo(t,h)} · ${h.name}`:tripName(t)}}
+function openFlowScreen(t){
+  if(t.type==='upland'&&!curHunt(t)){openHuntStartScreen(t);return}
+  closeFlowScreen();const ft=flowTitle(t);
+  flowOv=fullOverlay(`<div class="fohead"><button class="btn sm" id="fsCancel">✕ Cancel</button><div style="flex:1;text-align:center;min-width:0"><b>${esc(ft.title)}</b><div class="xs mu" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(ft.sub)}</div></div><span style="width:78px"></span></div>
+    <div class="foscroll"><div id="flBody" style="padding:14px 14px 40px;max-width:720px;margin:0 auto"></div></div>`);
+  flowOv.querySelector('#fsCancel').onclick=()=>{delete ui.flows[t.id];closeFlowScreen()};
+  delete ui.flows[t.id];
+  if(t.type==='upland')openFlush(t);else if(BG[t.type])openBigGame(t);else if(WF[t.type])openWaterfowl(t);
+}
+function openHuntStartScreen(t,undoPrev){
+  closeFlowScreen();const n=t.fields.length+1;
+  flowOv=fullOverlay(`<div class="fohead"><button class="btn sm" id="fsCancel">✕ Cancel</button><div style="flex:1;text-align:center"><b>Start hunt #${n}</b><div class="xs mu">${esc(tripName(t))}</div></div><span style="width:78px"></span></div>
+    <div class="foscroll"><div id="flBody" style="padding:14px 14px 40px;max-width:720px;margin:0 auto"></div></div>`);
+  flowOv.querySelector('#fsCancel').onclick=()=>{closeFlowScreen();if(undoPrev)undoPrev()};
+  huntStartPanel(t);
+}
+/* bottom action bar */
+function actionBar(t){if(!hasFlow(t))return'';const UP=t.type==='upland';const h=UP?curHunt(t):null;const noun=cap(flowNoun(t));
+  if(UP&&!h)return`<div class="abar"><button class="pri" data-a="nexthunt" style="flex:2">▶ Start ${t.fields.length?'next':'first'} hunt</button><button data-a="barmap">🗺️ Map</button></div>`;
+  return`<div class="abar"><button class="pri" data-a="flowgo" style="flex:1.6">＋ ${noun}</button>${UP?`<button data-a="nexthunt">Next hunt ▸</button>`:''}<button data-a="barmap">🗺️ ${UP?'Parcel map':'Map'}</button></div>`}
+/* one entry line with edit / delete */
+function entryRow(t,e,opts={}){const txt=e.fl?e.fl.text:evLabel(e);
+  return`<div class="frow ${ui.hl===e.id?'hl':''}" id="ev_${e.id}"><button class="ftxt" data-a="editev" data-id="${e.id}"><span class="tm">${fmtT(e.t)}</span><span class="dot ${e.c}"></span>${esc(txt)}${e.photos&&e.photos.length?' 📷':''}${e.note?`<span class="xs mu" style="display:block;padding-left:22px">${esc(e.note)}</span>`:''}</button><button class="ib" data-a="editev" data-id="${e.id}" aria-label="Edit">✎</button><button class="ib" data-a="delev" data-id="${e.id}" aria-label="Delete">🗑</button></div>`}
+function huntCard(t,h){const i=t.fields.indexOf(h);const open=ui.openHunts[h.id]!==undefined?ui.openHunts[h.id]:!h.end;const P=huntParcel(t,h);const st=huntStats(t,h);
+  const ev=huntEvents(t,h).filter(e=>e.k!=='spread').sort((a,b)=>b.t-a.t);const pl=h.placeId&&place(h.placeId);
+  return`<div class="hunt ${open?'open':''} ${h.end?'':'now'}">
+    <button class="hhead" data-a="htoggle" data-id="${h.id}">${P?`<img data-ph="${P.comp||P.baseImg}" alt="">`:`<span class="hn">${i+1}</span>`}
+      <span style="flex:1;min-width:0"><b>#${i+1} ${esc(h.name)}</b>${h.end?'':' <span class="pill live" style="font-size:10px">NOW</span>'}<br>
+      <span class="xs mu">${fmtT(h.start)}${h.end?'–'+fmtT(h.end):''} · 🐕 ${esc((h.dogs||[]).join(', ')||'no dogs')}</span><br><span class="sm">${esc(huntStatTxt(st))}</span></span><span class="chev">${open?'▴':'▾'}</span></button>
+    ${open?`<div class="hacts"><button class="btn sm" data-a="huntedit" data-id="${h.id}">✎ Edit hunt</button><button class="btn sm" data-a="huntmap" data-id="${h.id}">🗺️ ${P?'Parcel map':'Add map'}</button>${pl?`<button class="btn sm" data-a="place" data-id="${pl.id}">📊 History</button>`:''}</div>
+      <div class="hbody">${ev.length?ev.map(e=>entryRow(t,e)).join(''):`<div class="sm mu" style="padding:10px 4px">No flushes yet${h.end?'':' — tap <b>＋ Flush</b> below'}.</div>`}</div>`:''}
+  </div>`}
+function vLogFlow(t){
+  const UP=t.type==='upland';const live=S.active===t.id;
+  let body='';
+  if(UP){const cur=curHunt(t);const order=[...(cur?[cur]:[]),...t.fields.filter(f=>f!==cur).slice().reverse()];
+    const inHunt=new Set(t.fields.flatMap(h=>huntEvents(t,h).map(e=>e.id)));const loose=t.events.filter(e=>!inHunt.has(e.id)&&e.k!=='spread').sort((a,b)=>b.t-a.t);
+    body=`${order.length?`<h2 style="margin-top:6px">Today's hunts (${t.fields.length})</h2>${order.map(h=>huntCard(t,h)).join('')}`:`<div class="card" style="text-align:center;padding:24px 14px"><div style="font-size:34px">🐕</div><b>No hunts yet</b><div class="sm mu" style="margin:6px 0 0">Tap <b>▶ Start first hunt</b> below when you get to your first parcel.</div></div>`}
+      ${loose.length?`<h2>Not in a hunt (${loose.length})</h2><div class="card" style="padding:4px 8px">${loose.map(e=>entryRow(t,e)).join('')}</div>`:''}`}
+  else{const ev=t.events.filter(e=>e.k!=='spread'&&!(e.via&&t.events.some(x=>x.id===e.via))).sort((a,b)=>b.t-a.t);const noun=flowNoun(t);
+    body=`${usesDogs(t)?`<button class="fieldbar" id="dogbar" style="width:100%;text-align:left" data-a="dogs"><span style="font-size:20px">🐕</span><div class="grow"><div class="xs mu">Dogs</div><div class="nm">${t.curDogs&&t.curDogs.length?esc(t.curDogs.join(', ')):'<span class="mu" style="font-weight:400">No dog — tap to add</span>'}</div></div><span class="btn sm">Edit</span></button>`:''}
+      ${SPREAD_TYPES.includes(t.type)?spreadBar(t):''}
+      <h2>${cap(noun)}s (${ev.length})</h2><div class="card" style="padding:4px 8px">${ev.length?ev.map(e=>{const kids=t.events.filter(x=>x.via===e.id);return entryRow(t,e)+kids.map(k=>`<div style="padding-left:22px">${entryRow(t,k)}</div>`).join('')}).join(''):`<div class="sm mu" style="padding:10px 4px">Nothing yet — tap <b>＋ ${cap(noun)}</b> below.</div>`}</div>`}
+  return`${TYPES[t.type].g==='hunt'?`<div id="tractNow">${tractNowHtml(t)}</div>`:''}${body}
+    ${peopleBar(t)}
+    <div style="margin-top:18px">${live?`<button class="btn full" data-a="endtrip">■ End trip for the day</button>`:t.date===todayStr()&&!S.active?`<button class="btn full" data-a="resume">▶ Resume trip</button>`:''}</div>
+    <div style="height:84px"></div>${actionBar(t)}`}
+function flashHighlight(){const el=$('.frow.hl');if(el){el.scrollIntoView({block:'center',behavior:'smooth'});setTimeout(()=>{ui.hl=null;el.classList.remove('hl')},3500)}}
+
+/* ---------- delete with undo ---------- */
+function deleteEntry(t,id){const e=t.events.find(x=>x.id===id);if(!e)return;const kids=t.events.filter(x=>x.via===id);const gone=[e,...kids];const ids=new Set(gone.map(x=>x.id));
+  t.events=t.events.filter(x=>!ids.has(x.id));save();updateLog(t);let undone=false;
+  toast(`Deleted: ${(e.fl?e.fl.text:evLabel(e)).slice(0,48)}${(e.fl?e.fl.text:evLabel(e)).length>48?'…':''}`,[{l:'Undo',fn:()=>{undone=true;t.events.push(...gone);t.events.sort((a,b)=>a.t-b.t);save();updateLog(t)}}],7000);
+  setTimeout(()=>{if(!undone)gone.forEach(x=>delPhotos(x.photos))},9000)}
+
+/* ---------- upland flush: shared finishing + full editor ---------- */
+function finalizeFlush(t,e,f,dogs){
+  delete f.dogsArr;delete f.retDog;delete f.wtrack;
+  if(f.how&&['pointed','tracked','nopoint'].includes(f.how)&&f.dog)f.dogsArr=f.dog.split(' & ');else if(!['pointed','tracked','nopoint'].includes(f.how))delete f.dog;
+  if(f.shot!=='Fell'){delete f.ret;delete f.fell}
+  if(f.ret&&/retrieved$/.test(f.ret))f.retDog=f.ret.replace(/ retrieved$/,'');
+  if(f.ret&&/ tracked$/.test(f.ret)){f.wtrack=1;const d=f.ret.replace(/ tracked$/,'');if(d!=='Dog')f.retDog=d}
+  if(f.sp==='Roosters & hens')f.n=(f.nr||0)+(f.nh||0);
+  f.text=flushText(f);const lost=f.ret==='Could not find';
+  e.c=f.shot==='Fell'?(lost?'miss':'kill'):f.shot==='Missed'?'miss':/Rooster/.test(f.sp||'')?'hot':'';e.l=f.sp||'Flush';e.fl=f;
+  if(f.shot==='Fell'&&!lost){const m=FL_SP[f.sp]||[f.sp||'Bird'];e.h=Object.assign(e.h||{},{species:m[0],count:f.fell||1});if(m[1])e.h.sex=m[1];else delete e.h.sex;if(t.info.weapon)e.h.weapon=t.info.weapon}else delete e.h;
+  if(dogs)e.dogs=[...dogs];return e}
+function openFlushEditor(t,e){
+  const f=JSON.parse(JSON.stringify(e.fl||{}));let tm=timeInputVal(e.t),note=e.note||'',hid=e.huntId||'';
+  const huntOf=()=>t.fields.find(h=>h.id===hid);const dogsAvail=()=>[...new Set([...(huntOf()?.dogs||t.curDogs||[]),...(f.dog?f.dog.split(' & '):[])])];
+  const G=(key,label,opts,val,show=true)=>show?`<label class="f" style="margin-top:12px"><span>${label}</span></label><div class="chips">${opts.map(([v,l])=>`<button class="chip ${String(val)===String(v)?'on':''}" data-k="${key}" data-v="${esc(v)}">${esc(l)}</button>`).join('')}</div>`:'';
+  const dogUse=()=>['pointed','tracked','nopoint'].includes(f.how);
+  const draw=()=>{const da=dogsAvail();const spOpts=[...FL.sp.filter(x=>x!=='Other'),...(f.sp&&!FL.sp.includes(f.sp)?[f.sp]:[])];
+    const retOpts=[...da.map(x=>[x+' retrieved',x+' retrieved']),...da.map(x=>[x+' tracked',x+' tracked wounded bird']),['I found it','I found it'],['Could not find','Could not find']];
+    const fellMax=Math.min(f.sp==='Roosters & hens'?(f.nr||1):(f.n||1),6);
+    $('#sheet').innerHTML=`<div class="grab"></div><h3>Edit flush</h3>
+      <div class="sentence" id="feTxt" style="margin:0 0 4px">${esc(flushText(f))}</div>
+      ${G('how','How',FL.how,f.how)}
+      ${G('dog','Dog',[...da.map(d=>[d,d]),...(da.length>1?[[da.join(' & '),'Both / all']]:[])],f.dog,dogUse()&&da.length)}
+      ${G('sp','Birds',spOpts.map(x=>[x,x]),f.sp)}
+      ${f.sp==='Roosters & hens'?`<div class="grid2" style="margin-top:10px"><label class="f"><span>Roosters</span><input type="number" inputmode="numeric" data-in="nr" value="${f.nr||''}"></label><label class="f"><span>Hens</span><input type="number" inputmode="numeric" data-in="nh" value="${f.nh||''}"></label></div>`
+        :f.sp!=='Single quail'?`<label class="f" style="margin-top:10px"><span>How many</span><input type="number" inputmode="numeric" data-in="n" value="${f.n||''}" style="max-width:140px"></label>`:''}
+      ${G('cover','Cover',[...FL.cover.filter(x=>x!=='Other'),...(f.cover&&!FL.cover.includes(f.cover)?[f.cover]:[])].map(x=>[x,x]),f.cover)}
+      ${G('crop','Crop next to it',FL.crop.map(x=>[x,x]),f.crop,f.cover==='Edge with crop')}
+      ${G('shot','Shot',[['No shot','No shot'],['Out of range','Out of range'],['Missed','Missed'],['Fell','Bird(s) fell']],f.shot)}
+      ${f.shot==='Fell'?G('fell','How many fell',Array.from({length:fellMax},(_,i)=>[i+1,String(i+1)]),f.fell||1)+G('ret','Retrieve',retOpts,f.ret):''}
+      <div class="grid2" style="margin-top:12px"><label class="f"><span>Time</span><input type="time" data-in="tm" value="${tm}"></label>
+        <label class="f"><span>Hunt</span><select data-in="hid">${t.fields.map((h,i)=>`<option value="${h.id}" ${h.id===hid?'selected':''}>#${i+1} ${esc(h.name)}</option>`).join('')}<option value="" ${!hid?'selected':''}>— not in a hunt</option></select></label></div>
+      <label class="f" style="margin-top:10px"><span>Note</span><textarea data-in="note" placeholder="Anything else…">${esc(note)}</textarea></label>
+      <label class="f" style="margin-top:10px"><span>Photos</span></label>${photoBlockHtml(e.photos=e.photos||[],'fx')}
+      <div class="sheet-acts"><button class="btn dan" id="fxDel">🗑 Delete</button><button class="btn pri" id="fxSave">Save</button></div>`;
+    bindPhotoBlock('fx',e.photos,()=>{save()});
+    $$('#sheet [data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k,v=b.dataset.v;
+      if(k==='fell')f.fell=+v;else if(String(f[k])===v&&k!=='how'&&k!=='sp'&&k!=='shot')delete f[k];else f[k]=v;
+      if(k==='sp'&&v==='Single quail')f.n=1;if(k==='sp'&&v==='Roosters & hens'&&!f.nr){f.nr=f.n||1;f.nh=0}
+      if(k==='shot'&&v==='Fell'&&!f.fell)f.fell=1;const y=$('#sheet').scrollTop;draw();$('#sheet').scrollTop=y});
+    $$('#sheet [data-in]').forEach(i=>i.oninput=i.onchange=()=>{const k=i.dataset.in;if(k==='tm')tm=i.value;else if(k==='hid')hid=i.value;else if(k==='note')note=i.value;else{f[k]=i.value===''?undefined:+i.value;$('#feTxt').textContent=flushText(Object.assign({},f,f.sp==='Roosters & hens'?{n:(f.nr||0)+(f.nh||0)}:{}))}});
+    $('#fxSave').onclick=()=>{const h=huntOf();finalizeFlush(t,e,f,h?h.dogs:null);e.t=tsFromTime(t,e.t,tm);e.note=note.trim();e.huntId=hid||undefined;e.field=h?h.name:'';save();closeSheet();ui.hl=e.id;updateLog(t);flashHighlight();toast('Flush updated',[],1800)};
+    $('#fxDel').onclick=()=>{closeSheet();deleteEntry(t,e.id)}};
+  openSheet('');draw();
+}
+
+/* ---------- hunt editor with ‹ › arrows ---------- */
+function openHuntEditor(t,id){
+  const h=t.fields.find(f=>f.id===id)||curHunt(t)||t.fields[t.fields.length-1];if(!h)return;const i=t.fields.indexOf(h);const sel=new Set(h.dogs||[]);
+  const pl=h.placeId&&place(h.placeId);const P=huntParcel(t,h);const n=huntEvents(t,h).length;
+  openSheet(`<div class="row" style="justify-content:space-between;margin-bottom:6px"><button class="btn sm" id="heP" ${i?'':'disabled'}>‹ Prev</button><b>Hunt ${i+1} of ${t.fields.length}</b><button class="btn sm" id="heN" ${i<t.fields.length-1?'':'disabled'}>Next ›</button></div>
+    <label class="f"><span>Name / where</span><input id="heName" value="${esc(h.name)}"></label>
+    <div class="grid2" style="margin-top:10px"><label class="f"><span>Started</span><input type="time" id="heS" value="${timeInputVal(h.start)}"></label><label class="f"><span>Ended</span><input type="time" id="heE" value="${h.end?timeInputVal(h.end):''}" ${h.end?'':'disabled placeholder="still going"'}></label></div>
+    <label class="f" style="margin-top:12px"><span>🐕 Dogs</span></label>${dogChipsHtml(sel)}
+    <label class="f" style="margin-top:14px"><span>Parcel</span></label>
+    <div class="card" style="padding:10px 12px">${pl?`<b>${esc(placeName(pl))}</b><div class="xs mu">${esc(placeWhere(pl))}</div>`:'<span class="sm mu">Not linked to a parcel yet</span>'}
+      <div class="row" style="margin-top:8px;flex-wrap:wrap"><button class="btn sm" data-a="huntmap" data-id="${h.id}">🗺️ ${P?'Parcel map':'Add atlas map'}</button>${pl?`<button class="btn sm" id="heUnlink">Unlink parcel</button>`:''}</div></div>
+    ${h.end&&!curHunt(t)?`<button class="btn full" id="heReopen" style="margin-top:12px">↺ Keep hunting here (reopen)</button>`:''}
+    <div class="sheet-acts"><button class="btn dan" id="heDel">🗑 Delete hunt</button><button class="btn pri" id="heSave">Save</button></div>`);
+  bindDogChips(sel);
+  const saveIt=()=>{const old=h.name;h.name=$('#heName').value.trim()||h.name;const dv=$('#dogNew').value.trim();if(dv)sel.add(dv);h.dogs=[...sel];if(!h.end)t.curDogs=[...sel];
+    S.settings.dogs=[...new Set([...(S.settings.dogs||[]),...sel])];h.start=tsFromTime(t,h.start,$('#heS').value);if(h.end&&$('#heE').value)h.end=tsFromTime(t,h.end,$('#heE').value);
+    if(old!==h.name)t.events.forEach(e=>{if(e.huntId===h.id||(!e.huntId&&e.field===old))e.field=h.name});const P2=huntParcel(t,h);if(P2&&(!P2.name||P2.name===old))P2.name=h.name;save()};
+  $('#heSave').onclick=()=>{saveIt();closeSheet();refreshTrip(t);toast('Hunt saved',[],1500)};
+  $('#heP').onclick=()=>{saveIt();openHuntEditor(t,t.fields[i-1].id)};$('#heN').onclick=()=>{saveIt();openHuntEditor(t,t.fields[i+1].id)};
+  if($('#heUnlink'))$('#heUnlink').onclick=()=>{delete h.placeId;delete h.tractId;if(P){P.placeId=null;P.noPlace=true}save();openHuntEditor(t,h.id);toast('Unlinked from parcel',[],1800)};
+  if($('#heReopen'))$('#heReopen').onclick=()=>{h.end=null;save();closeSheet();refreshTrip(t)};
+  $('#heDel').onclick=()=>{const others=t.fields.filter(f=>f!==h);
+    openSheet(`<h3>Delete hunt #${i+1} “${esc(h.name)}”?</h3><div class="sm mu" style="margin-bottom:12px">It has ${n} entr${n===1?'y':'ies'}.</div>
+      ${n&&others.length?`<button class="btn full" id="hdMove" style="margin-bottom:8px">Delete hunt, move its ${n} entr${n===1?'y':'ies'} to…</button><select id="hdTo" style="margin-bottom:12px">${others.map(o=>`<option value="${o.id}">#${t.fields.indexOf(o)+1} ${esc(o.name)}</option>`).join('')}</select>`:''}
+      <button class="btn dan full" id="hdAll">Delete hunt${n?` and its ${n} entr${n===1?'y':'ies'}`:''}</button>
+      <div class="sheet-acts"><button class="btn" data-a="close">Cancel</button></div>`);
+    const kill=moveTo=>{const evs=huntEvents(t,h);if(moveTo){const to=t.fields.find(f=>f.id===moveTo);evs.forEach(e=>{e.huntId=to.id;e.field=to.name})}else{const ids=new Set(evs.map(e=>e.id));t.events=t.events.filter(e=>!ids.has(e.id));evs.forEach(e=>delPhotos(e.photos))}
+      if(P){delParcelImgs(P);t.parcels=t.parcels.filter(x=>x!==P)}t.fields=t.fields.filter(f=>f!==h);save();closeSheet();refreshTrip(t);toast('Hunt deleted',[],1800)};
+    if($('#hdMove'))$('#hdMove').onclick=()=>kill($('#hdTo').value);$('#hdAll').onclick=()=>kill(null)};
+}
+
+/* ---------- parcel (place) management ---------- */
+function placeOrder(){const sea=ui.pSeason||curSeason();return S.places.map(pl=>{const vs=placeVisits(pl.id);const inS=sea==='all'?vs:vs.filter(v=>seasonOf(v.t.date)===sea);return{pl,vs,inS}}).filter(r=>r.vs.length).sort((a,b)=>(b.inS.length>0)-(a.inS.length>0)||statsFor(b.inS).down-statsFor(a.inS).down||b.inS.length-a.inS.length).map(r=>r.pl.id)}
+function placeNavHtml(id){const ids=placeOrder();const i=ids.indexOf(id);if(i<0||ids.length<2)return'';
+  return`<div class="row" style="justify-content:space-between;margin:-4px 0 10px"><button class="btn sm" ${i?`data-a="place" data-id="${ids[i-1]}"`:'disabled'}>‹ Prev parcel</button><span class="sm mu">${i+1} of ${ids.length}</span><button class="btn sm" ${i<ids.length-1?`data-a="place" data-id="${ids[i+1]}"`:'disabled'}>Next parcel ›</button></div>`}
+function mergePlaces(srcId,dstId){const src=place(srcId),dst=place(dstId);if(!src||!dst||src===dst)return;
+  S.trips.forEach(t=>{(t.fields||[]).forEach(h=>{if(h.placeId===srcId)h.placeId=dstId});(t.parcels||[]).forEach(P=>{if(P.placeId===srcId)P.placeId=dstId})});
+  if(!dst.name&&src.name)dst.name=src.name;if(src.notes)dst.notes=[dst.notes,src.notes].filter(Boolean).join('\n');
+  if(!dst.tract&&src.tract){dst.tract=src.tract;dst.tractKey=src.tractKey}if(!dst.circle&&src.circle)['map','page','atlas','center','r','circle','pageW'].forEach(k=>dst[k]=src[k]);
+  if((!dst.counties||!dst.counties.length)&&src.counties)dst.counties=src.counties;S.places=S.places.filter(p=>p!==src);save()}
+function openPlaceManage(id){const pl=place(id);if(!pl)return;const others=placeOrder().filter(x=>x!==id).map(place).filter(Boolean);
+  openSheet(`<h3>Manage “${esc(placeName(pl))}”</h3>
+    ${others.length?`<label class="f"><span>Same place as another parcel? Merge them</span></label><select id="pmTo">${others.map(o=>`<option value="${o.id}">${esc(placeName(o))} — ${esc(placeWhere(o))}</option>`).join('')}</select><button class="btn full" id="pmMerge" style="margin-top:8px">Merge into the selected parcel</button>`:''}
+    <button class="btn dan full" id="pmDel" style="margin-top:16px">Delete this parcel record</button><div class="xs mu" style="margin-top:6px">Your hunts, flushes and drawings are kept — they just won't be grouped under this parcel any more.</div>
+    <div class="sheet-acts"><button class="btn" data-a="close">Close</button></div>`);
+  if($('#pmMerge'))$('#pmMerge').onclick=()=>{const to=$('#pmTo').value;closeSheet();confirmSheet('Merge these two parcels into one? Their hunts and stats combine.','Merge',()=>{mergePlaces(id,to);go('place-'+to);toast('Merged',[],1800)},false)};
+  $('#pmDel').onclick=()=>{closeSheet();confirmSheet(`Delete the parcel record “${placeName(pl)}”?`,'Delete',()=>{S.trips.forEach(t=>{(t.fields||[]).forEach(h=>{if(h.placeId===id){delete h.placeId;delete h.tractId}});(t.parcels||[]).forEach(P=>{if(P.placeId===id){P.placeId=null;P.noPlace=true}})});S.places=S.places.filter(p=>p!==pl);save();go('parcels')})}}
+function unlinkVisit(placeId,tid,hid,pid){const t=trip(tid);if(!t)return;const h=hid&&t.fields.find(f=>f.id===hid);const P=pid&&(t.parcels||[]).find(p=>p.id===pid);
+  if(h&&h.placeId===placeId){delete h.placeId;delete h.tractId}if(P&&P.placeId===placeId){P.placeId=null;P.noPlace=true}save();render();toast('Unlinked from this parcel',[],1800)}
+/* trip ‹ › arrows */
+function tripNavHtml(t){const list=[...S.trips].sort((a,b)=>(b.date+(b.start||'')).localeCompare(a.date+(a.start||'')));const i=list.indexOf(t);
+  const prev=list[i+1],next=list[i-1];if(!prev&&!next)return'';
+  return`<div class="row" style="justify-content:space-between;margin:-4px 0 6px">${prev?`<button class="btn sm" data-a="open" data-id="${prev.id}">‹ ${fmtDate(prev.date,{month:'short',day:'numeric'})}</button>`:'<span></span>'}${next?`<button class="btn sm" data-a="open" data-id="${next.id}">${fmtDate(next.date,{month:'short',day:'numeric'})} ›</button>`:'<span></span>'}</div>`}
+
 
 /* ================= actions ================= */
 const ACT={
@@ -2521,7 +2698,7 @@ const ACT={
   pickpast:()=>openPastPicker(),
   flush:()=>{const t=trip(route().id);if(!t)return;if(t.type==='upland')openFlush(t);else if(BG[t.type])openBigGame(t);else if(WF[t.type])openWaterfowl(t)},
   dogs:()=>{const t=trip(route().id);if(t)openDogs(t)},
-  huntedit:d=>{const t=trip(route().id);if(t){closeSheet();openHuntEdit(t,d.id)}},
+  huntedit:d=>{const t=trip(route().id);if(t){closeSheet();openHuntEditor(t,d.id)}},
   huntmap:d=>{const t=trip(route().id);if(t)openHuntMap(t,d.id)},
   huntend:()=>{const t=trip(route().id);if(t)confirmSheet(`Done with hunt #${huntNo(t,curHunt(t))}?`,'End hunt',()=>{endHunt(t);updateLog(t);window.scrollTo({top:0,behavior:'smooth'})},false)},
   hunt:d=>{const t=trip(route().id);if(t)openHuntSheet(t,d.id)},
@@ -2536,6 +2713,13 @@ const ACT={
   placeimg:d=>{const P=S.trips.flatMap(t=>t.parcels||[]).find(p=>p.id===d.id);if(P)showImage(P.comp||P.baseImg,P.name||'Parcel')},
   placepage:d=>{const P=S.trips.flatMap(t=>t.parcels||[]).find(p=>p.id===d.id);if(P)showImage(P.pageImg,'Map '+P.map)},
   placesketch:d=>{const t=trip(d.tid);const P=t&&(t.parcels||[]).find(p=>p.id===d.id);if(P)openSketch(t,P,false)},
+  flowgo:()=>{const t=trip(route().id);if(t)openFlowScreen(t)},
+  nexthunt:()=>{const t=trip(route().id);if(!t)return;const h=curHunt(t);if(h){endHunt(t);delete ui.huntDone[t.id];refreshTrip(t);openHuntStartScreen(t,()=>{h.end=null;save();refreshTrip(t)});if(!huntParcel(t,h))setTimeout(()=>toast(`Hunt #${huntNo(t,h)} ended. Add its parcel map any time from its card.`,[],3500),300)}else openHuntStartScreen(t)},
+  barmap:()=>{const t=trip(route().id);if(!t)return;if(t.type==='upland'&&curHunt(t))openHuntMap(t);else{ui.tab='map';render()}},
+  htoggle:d=>{const t=trip(route().id);if(!t)return;const h=t.fields.find(f=>f.id===d.id);const open=ui.openHunts[d.id]!==undefined?ui.openHunts[d.id]:!h.end;ui.openHunts[d.id]=!open;refreshTrip(t)},
+  delev:d=>{const t=trip(route().id);if(t)deleteEntry(t,d.id)},
+  placemanage:d=>openPlaceManage(d.id),
+  unlinkvisit:d=>confirmSheet('Remove this hunt from this parcel? The hunt itself is kept.','Unlink',()=>unlinkVisit(d.pl,d.tid,d.hid,d.pid),false),
   addparcel:()=>{const t=trip(route().id);if(t)openAtlasPicker(t)},
   parcel:d=>{const t=trip(route().id);const P=t&&(t.parcels||[]).find(x=>x.id===d.id);if(P)openSketch(t,P,false)},
   rmatlas:()=>confirmSheet('Remove the atlas PDF from this phone? Parcels you already made are kept.','Remove',async()=>{await removeAtlas();render()}),
