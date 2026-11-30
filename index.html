@@ -717,6 +717,15 @@ nav a.on{color:#11150f;background:var(--ac)}
 .dsbox b{display:block;color:var(--tx);font-size:15px}
 .shback{float:left;margin:0 12px 6px 0}
 #sheet h3{min-height:40px;display:flex;align-items:center}
+.suncard{display:block;text-decoration:none;color:var(--tx);margin-bottom:12px;border-color:rgba(255,200,80,.45);background:linear-gradient(135deg,rgba(255,180,60,.12),rgba(255,107,26,.06))}
+.shootbar{display:flex;align-items:center;gap:10px;padding:8px 12px;margin-bottom:10px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
+.suntab{width:100%;border-collapse:collapse;font-size:13px}.suntab th,.suntab td{padding:6px 5px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}.suntab td:first-child{text-align:left}.suntab tr.today td{background:rgba(255,107,26,.12)}
+.alarmov{position:fixed;inset:0;z-index:5000;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center;padding:24px}
+.alarmbox{width:100%;max-width:360px;text-align:center;background:var(--card);border:3px solid var(--ac);border-radius:20px;padding:24px;animation:apulse 1s infinite}
+@keyframes apulse{50%{border-color:#ffe14d}}
+.quote{margin:2px 4px 16px;padding:4px 0 4px 14px;border-left:3px solid var(--ac)}
+.quote blockquote{margin:0;font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:17px;line-height:1.4;color:var(--tx)}
+.quote figcaption{margin-top:6px;font-size:12.5px;color:var(--mu)}
 .phead{display:flex;align-items:center;gap:10px;margin:-14px -14px 14px;padding:14px 14px 12px;background:#1a2016;border-bottom:2px solid var(--ac)}
 .phead .grow{flex:1;min-width:0}.phead h1{font-size:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pk{font-size:11.5px;letter-spacing:1.3px;text-transform:uppercase;color:var(--ac);font-weight:800}
@@ -1076,7 +1085,7 @@ function getPosOnce(){return new Promise((res,rej)=>{if(pos&&Date.now()-pos.t<60
 function gpsBadge(){const ok=pos&&Date.now()-pos.t<120000;return `<span class="gps ${ok?'ok':gpsErr?'off':''}" id="gpsb"><i></i>${ok?'GPS ±'+Math.round(pos.acc)+' m':gpsErr?'No GPS':'GPS…'}</span>`}
 function updGps(){const b=$('#gpsb');if(b)b.outerHTML=gpsBadge();if(meMarker&&pos)meMarker.setLatLng([pos.lat,pos.lng])}
 let lastSuggestCheck=0;
-function onPos(){updGps();const t=activeTrip();if(!t)return;if(t.lat==null){t.lat=pos.lat;t.lng=pos.lng;if(!t.loc){const s=spotAt(pos.lat,pos.lng);if(s)t.loc=s.name}save();if(S.settings.autoWx)fetchWx(t,true);if(route().id===t.id)render()}
+function onPos(){updGps();{const lp=S.settings.lastPos;if(!lp||Math.abs(lp.lat-pos.lat)+Math.abs(lp.lng-pos.lng)>0.05){S.settings.lastPos={lat:+pos.lat.toFixed(3),lng:+pos.lng.toFixed(3)};save()}}const t=activeTrip();if(!t)return;if(t.lat==null){t.lat=pos.lat;t.lng=pos.lng;if(!t.loc){const s=spotAt(pos.lat,pos.lng);if(s)t.loc=s.name}save();if(S.settings.autoWx)fetchWx(t,true);if(route().id===t.id)render()}
   else if(Date.now()-lastSuggestCheck>15000){lastSuggestCheck=Date.now();const el=$('#fsug');if(el){const html=suggestHtml(t);if(el.innerHTML!==html)el.innerHTML=html}}
   {const tn=$('#tractNow');if(tn&&typeof tractAt==='function'&&TR){const cur=tractAt(pos.lat,pos.lng);const cid=cur?cur.id:'';if(cid!==tn.dataset.tid){const first=tn.dataset.tid===undefined;tn.dataset.tid=cid;tn.innerHTML=tractNowHtml(t);if(!first&&cur&&(isClosedKind(cur)||cur.aso||accessInfo(cur).open===false))try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}}}
   if(typeof recordTrack==='function'&&TYPES[t.type].g==='hunt')recordTrack(t)}
@@ -1174,7 +1183,7 @@ function wxShort(w){const p=[];if(w.temp!=null&&w.temp!=='')p.push(`<b>${esc(w.t
 
 /* ================= routing & render ================= */
 const ui={tab:'log',tripId:null,homeFilter:'all',q:'',stYr:'all',stType:'all'};
-function route(){const h=decodeURIComponent(location.hash.slice(1))||'home';if(h.startsWith('trips'))return{v:'trips',f:h.split('/')[1]||'hunt'};if(h.startsWith('trip-'))return{v:'trip',id:h.slice(5)};if(h.startsWith('place-'))return{v:'place',id:h.slice(6)};return{v:['home','map','stats','settings','parcels'].includes(h)?h:'home'}}
+function route(){const h=decodeURIComponent(location.hash.slice(1))||'home';if(h.startsWith('trips'))return{v:'trips',f:h.split('/')[1]||'hunt'};if(h.startsWith('trip-'))return{v:'trip',id:h.slice(5)};if(h.startsWith('place-'))return{v:'place',id:h.slice(6)};return{v:['home','map','stats','settings','parcels','sun'].includes(h)?h:'home'}}
 function go(h){if(location.hash==='#'+h)render();else location.hash=h}
 ui.nav=[location.hash||'#home'];{const r0=route();if(r0.v==='trips')ui.homeFilter=r0.f}
 window.addEventListener('hashchange',()=>{const h=location.hash||'#home';{const r=route();if(r.v==='trips'){ui.homeFilter=r.f;ui.q=''}}$$('.fullov').forEach(o=>{const b=o.querySelector('[data-back]');if(b)b.click();else o.close&&o.close()});if(ui.nav.length>1&&ui.nav[ui.nav.length-2]===h)ui.nav.pop();else if(ui.nav[ui.nav.length-1]!==h)ui.nav.push(h);if(ui.nav.length>40)ui.nav.shift();closeSheet();hideToast();render();window.scrollTo(0,0)});
@@ -1186,9 +1195,9 @@ function render(){
   const r=route();let html;
   if(r.v==='trip'){const t=trip(r.id);if(!t){go('home');return}if(ui.tripId!==t.id){ui.tripId=t.id;ui.tab=S.active===t.id?'log':(t.events.length?'log':'details')}html=vTrip(t)}
   else if(r.v==='place')html=vPlace(r.id);
-  else html={home:vHome,trips:vTrips,map:vMap,stats:vStats,settings:vSettings,parcels:vParcelsAll}[r.v]();
+  else html={home:vHome,sun:vSun,trips:vTrips,map:vMap,stats:vStats,settings:vSettings,parcels:vParcelsAll}[r.v]();
   $('#view').innerHTML=html;
-  $$('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.n===(r.v==='trip'?'trips':r.v==='place'?'parcels':r.v==='settings'?'home':r.v)));
+  $$('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.n===(r.v==='trip'?'trips':r.v==='place'?'parcels':(r.v==='settings'||r.v==='sun')?'home':r.v)));
   if(r.v==='parcels')drawCombinedThumbs();
   if(r.v==='parcels'||r.v==='place')setTimeout(initPlaceMaps,0);else if(pmapObj){pmapObj.remove();pmapObj=null}
   const mb=$('.mapbox');if(mb)buildMap(mb,r.v==='trip'?trip(r.id):null);
@@ -1221,7 +1230,7 @@ function vLog(t){
   t.events.forEach(e=>{if(e.k==='spread')return;if(!e.fl){inc(e.k);return}if(flowCounts(t,e,inc))return;const f=e.fl;if(f.how==='pointed')inc('point');const sp=f.sp||'';const m=sp==='Roosters & hens'?'mixed':sp==='Rooster'?(f.shot==='Out of range'?'rooster_out':'rooster_in'):sp==='Hen'?'hen':/quail/i.test(sp)?'quail':/hun|chukar/i.test(sp)?'partridge':/grouse|sharptail/i.test(sp)?'grouse':sp?'other':'';if(m)inc(m);if(f.shot==='Missed')inc('missed');if(f.fell)inc('killed',f.fell)});
   const H=harvests(t);
   const UP=t.type==='upland';
-  return`${UP?huntBar(t):''}${TYPES[t.type].g==='hunt'?`<div id="tractNow">${tractNowHtml(t)}</div>`:''}
+  return`${S.active===t.id?shootBarHtml(t):''}${UP?huntBar(t):''}${TYPES[t.type].g==='hunt'?`<div id="tractNow">${tractNowHtml(t)}</div>`:''}
   ${UP?'':`<div class="fieldbar"><span style="font-size:20px">${t.type==='fishing'?'🐟':'🌾'}</span><div class="grow"><div class="xs mu">${t.type==='fishing'?'Current spot':'Current field / area'}</div><div class="nm">${cf?esc(cf.name)+` <span class="mu xs" style="font-weight:400">since ${fmtT(cf.start)}</span>`:'<span class="mu" style="font-weight:400">None set</span>'}</div></div><button class="btn sm" data-a="pickfield">${cf?'Change':'Set'}</button></div>`}
   ${usesDogs(t)&&!UP?`<button class="fieldbar" id="dogbar" style="width:100%;text-align:left" data-a="dogs"><span style="font-size:20px">🐕</span><div class="grow"><div class="xs mu">Dogs ${cf?'in this field':'hunting'}</div><div class="nm">${t.curDogs&&t.curDogs.length?esc(t.curDogs.join(', ')):'<span class="mu" style="font-weight:400">No dog — tap to add</span>'}</div></div><span class="btn sm">Edit</span></button>`:''}
   ${SPREAD_TYPES.includes(t.type)?spreadBar(t):''}
@@ -2725,7 +2734,7 @@ function vLogFlow(t){
       body=`${dayH}${spotBar}${usesDogs(t)?`<button class="fieldbar" id="dogbar" style="width:100%;text-align:left" data-a="dogs"><span style="font-size:20px">🐕</span><div class="grow"><div class="xs mu">Dogs</div><div class="nm">${t.curDogs&&t.curDogs.length?esc(t.curDogs.join(', ')):'<span class="mu" style="font-weight:400">No dog — tap to add</span>'}</div></div><span class="btn sm">Edit</span></button>`:''}
       ${SPREAD_TYPES.includes(t.type)?spreadBar(t):''}
       <h2>${cap(noun)}s this day (${ev.length})</h2>${ev.length?g.map(([k,l])=>`<div class="card" style="padding:4px 8px">${g.length>1||k?`<div class="pk" style="font-size:10px;padding:8px 4px 2px">📍 ${esc(k||'No spot named')}</div>`:''}${l.map(row).join('')}</div>`).join(''):`<div class="card sm mu" style="padding:12px">Nothing yet this day — tap <b>＋ ${cap(noun)}</b> below.</div>`}`}}
-  body=dayBar(t)+viewToggle(t)+body;
+  body=dayBar(t)+(S.active===t.id&&cd===todayStr()?shootBarHtml(t):'')+viewToggle(t)+body;
   return`${TYPES[t.type].g==='hunt'?`<div id="tractNow">${tractNowHtml(t)}</div>`:''}${body}
     ${peopleBar(t)}
     <div style="margin-top:18px"><button class="btn pri full" data-a="finishtrip" style="min-height:54px;font-size:17px">🏁 Finish trip</button>${live?`<button class="btn full" data-a="endtrip" style="margin-top:8px">■ Stop for today — more days to come</button>`:tripDays(t).includes(todayStr())&&!S.active?`<button class="btn full" data-a="resume">▶ Resume — hunting again today</button>`:''}<button class="btn full" data-a="tripedit" data-id="${t.id}" style="margin-top:10px;color:var(--mu)">✎ Edit or 🗑 delete this trip</button></div>
@@ -2890,15 +2899,17 @@ function vHome(){
   const recent=S.trips.filter(t=>t!==at).slice(0,3);
   const tile=(href,ic,l,sub)=>`<a class="mtile" href="${href}"><b>${ic}</b><span>${l}</span>${sub?`<i>${sub}</i>`:''}</a>`;
   return`<div class="wrap">${pageHead('Main menu','Field Log',`${S.trips.length} trip${S.trips.length===1?'':'s'} logged ${navigator.onLine?'':'· <b style="color:var(--yl)">offline</b>'}`,{back:false,right:at?gpsBadge():''})}
+  <figure class="quote"><blockquote>“Many men go fishing all of their lives without knowing that it is not fish they are after.”</blockquote><figcaption>— attributed to Henry David Thoreau</figcaption></figure>
   ${needBackup?`<div class="nudge">💾<span style="flex:1">It's been a while since your last backup.</span><button class="btn sm" data-a="backup">Back up</button></div>`:''}
   ${!storageOK?`<div class="nudge">⚠️<span style="flex:1">This browser isn't saving data. Install the app or export a backup.</span></div>`:''}
   ${at?`<button class="active-banner" data-a="open" data-id="${at.id}"><span class="ic">${TYPES[at.type].i}</span><span style="flex:1"><span class="pill live">IN PROGRESS · DAY ${dayNo(at,curDay(at))}</span><br><b style="font-size:17px">${esc(tripName(at))}</b><br><span class="sm mu">${esc(tripSummary(at))}</span></span><span style="font-size:22px">›</span></button>`:''}
   <button class="menubig h" data-a="loghunt"><b>🦌</b><span>Log a hunting trip<i>live now, or one you already took</i></span></button>
   <button class="menubig f" data-a="logfish"><b>🎣</b><span>Log a fishing trip<i>live now, or one you already took</i></span></button>
+  ${sunCardHtml()}
   <div class="mgrid">
     ${tile('#trips','📓','Hunting trips',H.length+' logged')}${tile('#trips/fish','🎣','Fishing trips',F.length+' logged')}
     ${tile('#parcels','📍','Parcels','every spot, by season')}${tile('#map','🗺️','Map','pins & KDWP tracts')}
-    ${tile('#stats','📊','Stats','')}${tile('#settings','⚙️','Settings','atlas, backup…')}
+    ${tile('#stats','📊','Stats','')}${tile('#sun','🌅','Sun & hours','alarms, sunrise')}${tile('#settings','⚙️','Settings','atlas, backup…')}
   </div>
   ${recent.length?`<h2>Recent trips</h2>${tripListHtml(recent)}<a href="#trips/all" class="btn full" style="text-decoration:none;margin-top:4px">See all trips ›</a>`:''}
   </div>`}
@@ -3023,6 +3034,106 @@ function openPastAdd(id){const pl=place(id);if(!pl)return;
     <div class="sheet-acts"><button class="btn pri savebtn" id="paSave">Save</button></div>`);
   $('#paSave').onclick=()=>{const v=$('#paT').value.trim();if(v){pl.past=pl.past||[];pl.past.push({season:$('#paSea').value,note:v});save()}closeSheet();render()}}
 
+/* ================= Sunrise / sunset & legal shooting hours ================= */
+// NOAA sunrise equation (accurate to about a minute) — works offline
+function sunTimes(day,lat,lng){const rad=Math.PI/180,deg=180/Math.PI;const d=parseDate(day);const y=d.getFullYear(),m=d.getMonth(),dd=d.getDate();
+  const N=Math.round((Date.UTC(y,m,dd)-Date.UTC(y,0,0))/864e5);const lh=lng/15;const Z=90.833;
+  const calc=rise=>{const t=N+((rise?6:18)-lh)/24;const M=0.9856*t-3.289;let L=M+1.916*Math.sin(M*rad)+0.020*Math.sin(2*M*rad)+282.634;L=((L%360)+360)%360;
+    let RA=deg*Math.atan(0.91764*Math.tan(L*rad));RA=((RA%360)+360)%360;RA+=Math.floor(L/90)*90-Math.floor(RA/90)*90;RA/=15;
+    const sinD=0.39782*Math.sin(L*rad),cosD=Math.cos(Math.asin(sinD));const cosH=(Math.cos(Z*rad)-sinD*Math.sin(lat*rad))/(cosD*Math.cos(lat*rad));
+    if(cosH>1||cosH<-1)return null;let H=rise?360-deg*Math.acos(cosH):deg*Math.acos(cosH);H/=15;
+    const T=H+RA-0.06571*t-6.622;let UT=((T-lh)%24+24)%24;
+    let ms=Date.UTC(y,m,dd)+UT*36e5;const loc=new Date(ms);
+    // keep it on the asked-for local day
+    if(todayStr(loc)>day)ms-=864e5;else if(todayStr(loc)<day)ms+=864e5;return new Date(ms)};
+  return{rise:calc(true),set:calc(false)}}
+
+const SHOOT_DEFAULTS={upland:{s:-30,e:0},waterfowl:{s:-30,e:0},goose:{s:-30,e:0},turkey:{s:-30,e:0},deer:{s:-30,e:30},elk:{s:-30,e:30},other:{s:-30,e:0}};
+const SHOOT_TYPES=['upland','waterfowl','goose','deer','elk','turkey','other'];
+function shootRule(type){return Object.assign({},SHOOT_DEFAULTS[type]||SHOOT_DEFAULTS.other,(S.settings.shoot||{})[type]||{})}
+function legalHours(type,day,lat,lng){const st=sunTimes(day,lat,lng);if(!st.rise||!st.set)return null;const r=shootRule(type);
+  const M=6e4,rn=d=>new Date(Math.round(d.getTime()/M)*M);
+  return{rise:rn(st.rise),set:rn(st.set),start:new Date(Math.ceil((st.rise.getTime()+r.s*M)/M)*M),end:new Date(Math.floor((st.set.getTime()+r.e*M)/M)*M),rule:r}}
+const offTxt=(m,w)=>m===0?w:`${Math.abs(m)===30?'½ hr':Math.abs(m)+' min'} ${m<0?'before':'after'} ${w}`;
+const ruleTxt=r=>`${offTxt(r.s,'sunrise')} – ${offTxt(r.e,'sunset')}`;
+const fmtClock=d=>d?d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):'—';
+
+/* ---------- where ---------- */
+const KS_TOWNS=[['Colby',39.395,-101.052],['Sharon Springs',38.898,-101.751],['Oakley',39.133,-100.864],['Tribune',38.470,-101.753],['Leoti',38.480,-101.358],['Scott City',38.482,-100.907],
+  ['Dighton',38.482,-100.467],['Ness City',38.453,-99.906],['Syracuse',37.981,-101.751],['Lakin',37.940,-101.255],['Garden City',37.971,-100.873],['Cimarron',37.807,-100.348],
+  ['Dodge City',37.753,-100.017],['Jetmore',38.084,-99.894],['Johnson City',37.570,-101.751],['Ulysses',37.581,-101.355],['Sublette',37.481,-100.844],['Elkhart',37.008,-101.890],
+  ['Hugoton',37.175,-101.349],['Liberal',37.043,-100.921],['Meade',37.285,-100.340],['Hays',38.879,-99.327],['Pratt',37.644,-98.737]];
+function sunWhere(){const t=activeTrip();if(pos)return{lat:pos.lat,lng:pos.lng,l:'your location'};if(t&&t.lat!=null)return{lat:t.lat,lng:t.lng,l:tripName(t)};
+  const w=S.settings.sunPlace;if(w)return w;if(S.settings.lastPos)return Object.assign({l:'your last location'},S.settings.lastPos);return{lat:37.971,lng:-100.873,l:'Garden City'}}
+
+/* ---------- menu card & trip bar ---------- */
+function sunCardHtml(){const w=sunWhere();const day=todayStr();const L=legalHours('upland',day,w.lat,w.lng),W=legalHours('waterfowl',day,w.lat,w.lng);if(!L)return'';
+  return`<a class="card suncard" href="#sun"><div class="row" style="gap:12px"><span style="font-size:30px">🌅</span><span style="flex:1;min-width:0"><b>Sunrise ${fmtClock(L.rise)} · Sunset ${fmtClock(L.set)}</b>
+    <div class="xs mu">Today near ${esc(w.l)}</div><div class="sm" style="margin-top:3px">Legal shooting: ${PHEASANT} ${fmtClock(L.start)}–${fmtClock(L.end)} · 🦆 ${fmtClock(W.start)}–${fmtClock(W.end)}</div></span><span class="mu">›</span></div></a>`}
+function untilTxt(ms){const m=Math.round(ms/6e4);if(m<60)return m+' min';return Math.floor(m/60)+' hr '+(m%60)+' min'}
+function shootBarHtml(t){if(TYPES[t.type].g!=='hunt')return'';const w=t.lat!=null?{lat:t.lat,lng:t.lng}:sunWhere();const day=curDay(t);const L=legalHours(t.type,day,w.lat,w.lng);if(!L)return'';
+  const now=Date.now();let st='';if(day===todayStr()){if(now<L.start)st=`<b style="color:var(--yl)">Opens in ${untilTxt(L.start-now)}</b>`;else if(now<L.end)st=`<b style="color:var(--gr)">Legal · ${untilTxt(L.end-now)} left</b>`;else st='<b style="color:var(--rd,#e5534b)">Closed for today</b>'}
+  const on=S.settings.sunAlarm!==false;
+  return`<div class="shootbar" id="shootBar"><span style="font-size:20px">⏰</span><span style="flex:1;min-width:0"><span class="sm">Legal shooting <b>${fmtClock(L.start)} – ${fmtClock(L.end)}</b></span><br><span class="xs mu">Sunrise ${fmtClock(L.rise)} · sunset ${fmtClock(L.set)}</span>${st?` · <span class="xs">${st}</span>`:''}</span><button class="btn sm" data-a="sunalarm" style="flex:none">${on?'🔔 On':'🔕 Off'}</button></div>`}
+
+/* ---------- full page ---------- */
+function vSun(){const w=ui.sunW||sunWhere();const day=ui.sunDay||todayStr();const days=Array.from({length:7},(_,i)=>{const d=parseDate(day);d.setDate(d.getDate()+i);return todayStr(d)});
+  const hm=d=>d?d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}).replace(/\s?[AP]M/i,''):'—';
+  const groups=[];['upland','waterfowl','goose','deer','elk'].forEach(k=>{const r=shootRule(k);const g=groups.find(x=>x.r.s===r.s&&x.r.e===r.e);g?g.k.push(k):groups.push({r,k:[k]})});
+  return`<div class="wrap">${pageHead('Sun & shooting hours','Sunrise · Sunset',`Near ${esc(w.l)}`,{home:true})}
+  <div class="scroll-x" style="margin-bottom:8px"><button class="chip ${w.l==='your location'?'on':''}" data-a="sunloc" data-k="gps">📍 My location</button>${KS_TOWNS.map(([n,a,b])=>`<button class="chip ${w.l===n?'on':''}" data-a="sunloc" data-k="${esc(n)}">${esc(n)}</button>`).join('')}</div>
+  <label class="f" style="margin-bottom:12px"><span>Starting day</span><input type="date" id="sunDay" value="${day}"></label>
+  <div class="card" style="overflow-x:auto;padding:8px"><table class="suntab"><tr><th></th><th>🌅<br><span class="xs">rise</span></th><th>🌇<br><span class="xs">set</span></th>${groups.map(g=>`<th>${g.k.map(k=>TYPES[k].i).join('')}<br><span class="xs">legal</span></th>`).join('')}</tr>
+    ${days.map(d=>{const s=legalHours('upland',d,w.lat,w.lng);return`<tr class="${d===todayStr()?'today':''}"><td><b>${esc(fmtDate(d,{weekday:'short',day:'numeric'}))}</b></td><td>${hm(s.rise)}</td><td>${hm(s.set)}</td>${groups.map(g=>{const L=legalHours(g.k[0],d,w.lat,w.lng);return`<td>${hm(L.start)}–${hm(L.end)}</td>`}).join('')}</tr>`}).join('')}</table><div class="xs mu" style="margin-top:6px">Morning times are AM, evening times PM, in your phone's time zone.</div></div>
+  <h2>⏰ Alarms</h2><div class="card">
+    <label class="row" style="justify-content:space-between"><span><b>Shooting-hours alarm during a live hunt</b><div class="xs mu">Sounds when legal shooting starts and ends, while Field Log is open (it keeps the screen on during hunts).</div></span><input type="checkbox" id="sunAlarmChk" ${S.settings.sunAlarm!==false?'checked':''} style="width:26px;height:26px;flex:none"></label>
+    <label class="f" style="margin-top:10px"><span>Warning before it ends</span><select id="sunWarn">${[0,5,10,15,30].map(m=>`<option value="${m}" ${(S.settings.sunWarn??15)===m?'selected':''}>${m?m+' minutes before':'No warning'}</option>`).join('')}</select></label>
+    <button class="btn full" data-a="suntest" style="margin-top:10px">🔊 Test the alarm sound</button>
+    <div class="sm" style="margin-top:14px"><b>Alarms that ring even when the phone is locked</b><div class="xs mu" style="margin:2px 0 8px">A web app can't wake a locked phone, so this adds the times to your phone's calendar with alerts — the calendar rings them for you.</div></div>
+    <div class="grid2"><label class="f"><span>Hunt type</span><select id="icsType">${SHOOT_TYPES.map(k=>`<option value="${k}">${TYPES[k].o??TYPES[k].i} ${TYPES[k].l}</option>`).join('')}</select></label><label class="f"><span>How many days</span><select id="icsDays">${[1,3,7,14,30].map(n=>`<option ${n===7?'selected':''}>${n}</option>`).join('')}</select></label></div>
+    <button class="btn pri full" data-a="sunics" style="margin-top:10px">📅 Add alarms to my calendar</button></div>
+  <h2>Shooting hours by hunt type</h2><div class="card">${SHOOT_TYPES.map(k=>{const r=shootRule(k);return`<div style="padding:8px 0;border-bottom:1px solid var(--line)"><b>${TYPES[k].i} ${esc(TYPES[k].l)}</b><div class="row" style="gap:8px;margin-top:6px">
+      <label class="f" style="flex:1;min-width:0"><span>Starts</span><select data-shoot="${k}" data-f="s" style="min-height:40px">${[[-60,'1 hr before sunrise'],[-30,'½ hr before sunrise'],[0,'At sunrise']].map(([m,l])=>`<option value="${m}" ${r.s===m?'selected':''}>${l}</option>`).join('')}</select></label>
+      <label class="f" style="flex:1;min-width:0"><span>Ends</span><select data-shoot="${k}" data-f="e" style="min-height:40px">${[[0,'At sunset'],[30,'½ hr after sunset']].map(([m,l])=>`<option value="${m}" ${r.e===m?'selected':''}>${l}</option>`).join('')}</select></label></div></div>`}).join('')}
+    <div class="xs mu" style="margin-top:8px">Set to Kansas rules: upland, turkey and waterfowl ½ hour before sunrise to sunset; deer and elk to ½ hour after sunset. Times are calculated for the place you pick (within about a minute) — check the current KDWP regulations, and other states' rules if you hunt there.</div></div>
+  </div>`}
+
+/* ---------- alarm engine ---------- */
+let sunAC=null,sunRing=null;
+function sunAudio(){try{sunAC=sunAC||new (window.AudioContext||window.webkitAudioContext)();if(sunAC.state==='suspended')sunAC.resume()}catch(e){}return sunAC}
+document.addEventListener('pointerdown',()=>{if(sunAC&&sunAC.state==='suspended')sunAC.resume()},{passive:true});
+function ringAlarm(title,sub,secs=20){const ac=sunAudio();stopRing();let n=0;
+  const beep=()=>{if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=n%2?880:1175;g.gain.setValueAtTime(0.0001,ac.currentTime);g.gain.exponentialRampToValueAtTime(0.5,ac.currentTime+0.02);g.gain.exponentialRampToValueAtTime(0.0001,ac.currentTime+0.35);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+0.4);n++};
+  beep();const iv=setInterval(beep,500);try{navigator.vibrate&&navigator.vibrate([600,300,600,300,600,300,600])}catch(e){}
+  const el=document.createElement('div');el.className='alarmov';el.innerHTML=`<div class="alarmbox"><div style="font-size:54px">⏰</div><div style="font-size:24px;font-weight:800;margin:6px 0">${title}</div><div class="sm">${sub}</div><button class="btn pri full" style="margin-top:18px;min-height:60px;font-size:20px">OK</button></div>`;
+  document.body.appendChild(el);el.querySelector('button').onclick=stopRing;
+  const to=setTimeout(()=>{clearInterval(iv)},secs*1000);sunRing={iv,to,el};
+  try{if('Notification'in window&&Notification.permission==='granted'&&document.hidden)navigator.serviceWorker.ready.then(r=>r.showNotification('Field Log — '+title.replace(/<[^>]+>/g,''),{body:sub.replace(/<[^>]+>/g,''),vibrate:[600,300,600],tag:'shoot'}))}catch(e){}}
+function stopRing(){if(!sunRing)return;clearInterval(sunRing.iv);clearTimeout(sunRing.to);sunRing.el.remove();sunRing=null;try{navigator.vibrate&&navigator.vibrate(0)}catch(e){}}
+function sunTick(){const t=activeTrip();const bar=document.getElementById('shootBar');
+  if(t&&bar){const tmp=document.createElement('div');tmp.innerHTML=shootBarHtml(t);if(tmp.firstElementChild&&bar.innerHTML!==tmp.firstElementChild.innerHTML)bar.innerHTML=tmp.firstElementChild.innerHTML}
+  if(!t||S.settings.sunAlarm===false||TYPES[t.type].g!=='hunt')return;const day=todayStr();const w=pos?{lat:pos.lat,lng:pos.lng}:t.lat!=null?{lat:t.lat,lng:t.lng}:sunWhere();const L=legalHours(t.type,day,w.lat,w.lng);if(!L)return;
+  const warn=S.settings.sunWarn??15;const now=Date.now();S.settings.sunFired=S.settings.sunFired||{};const f=S.settings.sunFired;Object.keys(f).forEach(k=>{if(!k.startsWith(day))delete f[k]});
+  const fire=(k,at,title,sub)=>{const key=day+':'+t.id+':'+k;if(f[key]||now<at||now>at+10*6e4)return;f[key]=1;save();ringAlarm(title,sub)};
+  fire('start',L.start.getTime(),'Legal shooting time',`Shooting opens now (${fmtClock(L.start)}) · sunrise ${fmtClock(L.rise)}`);
+  if(warn)fire('warn',L.end.getTime()-warn*6e4,`${warn} minutes left`,`Legal shooting ends at <b>${fmtClock(L.end)}</b>`);
+  fire('end',L.end.getTime(),'Shooting time is over',`Legal shooting ended at ${fmtClock(L.end)} · unload`)}
+setInterval(sunTick,15000);
+
+/* ---------- calendar export ---------- */
+function icsStamp(d){return d.toISOString().replace(/[-:]/g,'').replace(/\.\d+Z$/,'Z')}
+async function exportSunIcs(type,nDays){const w=ui.sunW||sunWhere();const ty=TYPES[type];const warn=S.settings.sunWarn??15;const L=[];const now=new Date();
+  L.push('BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Field Log//Shooting hours//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH');
+  for(let i=0;i<nDays;i++){const d=new Date();d.setDate(d.getDate()+i);const day=todayStr(d);const h=legalHours(type,day,w.lat,w.lng);if(!h)continue;
+    const ev=(id,at,len,sum,desc,alarms)=>{if(at.getTime()<Date.now())return;L.push('BEGIN:VEVENT',`UID:fieldlog-${type}-${day}-${id}@fieldlog`,`DTSTAMP:${icsStamp(now)}`,`DTSTART:${icsStamp(at)}`,`DTEND:${icsStamp(new Date(at.getTime()+len*6e4))}`,`SUMMARY:${sum}`,`DESCRIPTION:${desc}`);
+      alarms.forEach(m=>L.push('BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${sum}`,`TRIGGER:${m?'-PT'+m+'M':'PT0M'}`,'END:VALARM'));L.push('END:VEVENT')};
+    ev('start',h.start,5,`⏰ ${ty.l} shooting opens`,`Legal shooting ${fmtClock(h.start)}–${fmtClock(h.end)} near ${w.l}. Sunrise ${fmtClock(h.rise)}.`,[0]);
+    ev('end',h.end,5,`⏰ ${ty.l} shooting ends`,`Legal shooting ends ${fmtClock(h.end)} near ${w.l}. Sunset ${fmtClock(h.set)}.`,warn?[warn,0]:[0])}
+  L.push('END:VCALENDAR');const blob=new Blob([L.join('\r\n')],{type:'text/calendar'});const name=`shooting-hours-${type}.ics`;
+  try{const file=new File([blob],name,{type:'text/calendar'});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Shooting-hours alarms'});return}}catch(e){if(e&&e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);
+  toast('📅 Open the downloaded file to add the alarms to your calendar',[],4000)}
+
 
 /* ================= actions ================= */
 const ACT={
@@ -3038,6 +3149,10 @@ const ACT={
   gohunt:d=>{const t=trip(route().id);const h=t.fields.find(f=>f.id===d.id);if(!h)return;t.curDay=dayOf(h.start);save();ui.lv=ui.lv||{};ui.lv[t.id]='day';ui.openHunts[h.id]=true;refreshTrip(t);setTimeout(()=>{const el=document.getElementById('hunt_'+h.id);if(el)el.scrollIntoView({block:'start',behavior:'smooth'})},50)},
   tripedit:d=>openTripEditor(d.id),
   goback:()=>goBack(),
+  sunloc:d=>{if(d.k==='gps'){if(!pos){startGPS();toast('Finding your location…',[],2000);setTimeout(()=>{if(pos){ui.sunW={lat:pos.lat,lng:pos.lng,l:'your location'};S.settings.sunPlace=null;save();render()}},2500);return}ui.sunW={lat:pos.lat,lng:pos.lng,l:'your location'};S.settings.sunPlace=null}else{const k=KS_TOWNS.find(x=>x[0]===d.k);ui.sunW={l:k[0],lat:k[1],lng:k[2]};S.settings.sunPlace=ui.sunW}save();render()},
+  sunalarm:()=>{S.settings.sunAlarm=S.settings.sunAlarm===false;save();sunAudio();if(S.settings.sunAlarm!==false&&'Notification'in window&&Notification.permission==='default')Notification.requestPermission();const t=activeTrip();if(t)refreshTrip(t);else render();toast(S.settings.sunAlarm!==false?'🔔 Shooting-hours alarm on':'🔕 Alarm off',[],1600)},
+  suntest:()=>ringAlarm('Test alarm','This is how the shooting-hours alarm sounds.',4),
+  sunics:()=>exportSunIcs($('#icsType').value,+$('#icsDays').value),
   oldpage:d=>showOldPage(d.id),oldpageadd:()=>openAddOldPage(''),pastadd:d=>openPastAdd(d.id),
   oldpagedel:d=>{const o=S.oldPages.find(x=>x.id===d.id);if(!o)return;confirmSheet(`Remove your Map ${o.map} (${o.season}) page photo?`,'Remove',()=>{delPhotos([o.ph]);S.oldPages=S.oldPages.filter(x=>x!==o);save();render()})},
   adddog:()=>{const v=$('#myDogNew').value.trim();if(!v)return;S.settings.dogs=[...new Set([...(S.settings.dogs||[]),v])];save();$('#dogsCard').innerHTML=myDogsHtml()},
@@ -3116,6 +3231,10 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(!a
 function setPath(o,p,v){const k=p.split('.');let x=o;for(let i=0;i<k.length-1;i++)x=x[k[i]]=x[k[i]]||{};x[k[k.length-1]]=v}
 function onBind(e){
   const el=e.target;
+  if(el.id==='sunDay'&&e.type==='change'){ui.sunDay=el.value||null;render();return}
+  if(el.id==='sunAlarmChk'){S.settings.sunAlarm=el.checked;save();sunAudio();if(el.checked&&'Notification'in window&&Notification.permission==='default')Notification.requestPermission();return}
+  if(el.id==='sunWarn'){S.settings.sunWarn=+el.value;save();return}
+  if(el.dataset&&el.dataset.shoot&&e.type==='change'){S.settings.shoot=S.settings.shoot||{};const k=el.dataset.shoot;S.settings.shoot[k]=Object.assign(shootRule(k),{[el.dataset.f]:+el.value});save();render();return}
   if(el.id==='plKind'&&e.type==='change'){const pl=place(route().id);if(pl){pl.kind=el.value||undefined;save();render()}return}
   if(e.type==='input'&&(el.id==='plName'||el.id==='plNotes')){const pl=place(route().id);if(pl){if(el.id==='plName')pl.name=el.value.trim();else pl.notes=el.value;save()}return}
   if(el.id==='hq'){ui.q=el.value;$('#tlist').innerHTML=tripListHtml(filterTrips());return}

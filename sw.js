@@ -1,4 +1,4 @@
-const V='fieldlog-shell-v30', TILES='fieldlog-tiles';
+const V='fieldlog-shell-v32', TILES='fieldlog-tiles';
 const SHELL=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png','./pdf.min.js','./pdf.worker.min.js'];
 const TILE_HOSTS=['server.arcgisonline.com','tile.opentopomap.org','basemap.nationalmap.gov'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
