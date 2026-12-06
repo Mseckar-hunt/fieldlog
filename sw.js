@@ -1,5 +1,5 @@
-const V='fieldlog-shell-v35', TILES='fieldlog-tiles';
-const SHELL=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png','./pdf.min.js','./pdf.worker.min.js'];
+const V='fieldlog-shell-v40', TILES='fieldlog-tiles';
+const SHELL=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png','./pdf.min.js','./pdf.worker.min.js','./duckguide.json'];
 const TILE_HOSTS=['server.arcgisonline.com','tile.opentopomap.org','basemap.nationalmap.gov'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V&&k!==TILES).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
