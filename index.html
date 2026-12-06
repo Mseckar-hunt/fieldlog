@@ -755,7 +755,7 @@ nav a.on{color:#11150f;background:var(--ac)}
 .spotc{display:flex;gap:12px;align-items:flex-start}.spimg{width:64px;height:64px;border-radius:10px;object-fit:cover;border:1px solid var(--line);flex:none}
 .spday{display:block;width:100%;text-align:left;margin-top:6px;padding:8px 10px;border-radius:10px;background:var(--card2);border:1px solid var(--line);color:var(--tx);font-size:14px}
 .maphead{padding:10px 14px;background:#1a2016;border-bottom:2px solid var(--ac)}.maphead b{font-size:18px}
-.mapbox.wh{height:calc(100dvh - 66px - 50px - var(--sb) - var(--st))}
+.mapbox.wh{height:calc(100dvh - 66px - 50px - 35px - var(--sb) - var(--st))}
 /* home */
 .active-banner{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#3b1e0d,#24170e);border:1px solid #7a3a14;border-radius:var(--r);padding:14px;margin-bottom:12px;width:100%;text-align:left}
 .active-banner .ic{font-size:30px}
@@ -803,6 +803,15 @@ nav a.on{color:#11150f;background:var(--ac)}
 .viewer img{width:100%;border-radius:12px;display:block}
 .flushbtn{width:100%;min-height:64px;border-radius:16px;border:2px dashed var(--ac);background:#25160c;color:#ffb27f;font-weight:800;font-size:17px;margin-bottom:10px}
 .dkthumb{width:64px;height:64px;object-fit:cover;object-position:center 30%;border-radius:8px;background:#fff;flex:none}.dkpage{width:100%;display:block;border-radius:8px;margin-bottom:10px;background:#fff;min-height:120px}.dkrow{display:flex;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}.dkrow:last-child{border-bottom:0}.dkrow b{width:64px;flex:none;color:var(--ac)}
+#clockbar{position:sticky;top:var(--st);box-shadow:0 calc(-1 * var(--st)) 0 #0d110b;z-index:900;display:flex;align-items:center;gap:10px;padding:5px 12px;background:#0d110b;border-bottom:1px solid var(--line);font-size:13px;min-height:34px;white-space:nowrap;overflow:hidden}
+#clockbar a{color:var(--tx);text-decoration:none}#clockbar .cb-now b{font-size:15px}#clockbar .cb-now span,#clockbar .cb-home{color:var(--mu)}
+.cb-leave{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;color:var(--gr);font-weight:700}.cb-leave.soon{color:var(--yl)}.cb-leave.late{color:#ff6b5e}
+.cb-rap{margin-left:auto;flex:none;background:var(--card);border:1px solid var(--line);border-radius:10px;font-size:18px;padding:2px 10px;color:var(--tx)}
+.leavecard{border-color:var(--gr)}.leavecard.soon{border-color:var(--yl)}
+.rgal{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -12px 10px;padding:0 12px}.rgal figure{flex:0 0 88%;scroll-snap-align:center;margin:0;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}.rgal img{width:100%;height:240px;object-fit:cover;display:block;background:#222}.rgal figcaption{padding:8px 10px;font-size:13px}.rgal figcaption span{display:block;font-size:11px;color:var(--mu);margin-top:3px}.rgal a{color:var(--bl)}
+.rthumb{flex:none;width:64px;display:flex;justify-content:center;color:var(--tx)}.rsil{display:block;margin:0 auto;color:var(--tx)}.rgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.setupline{display:flex;gap:8px;align-items:center;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px;color:var(--tx);font-size:14px}
+.ducktools{display:flex;gap:8px;margin:0 0 10px}.ducktools button{flex:1;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--tx)}.ducktools b{font-size:15px;white-space:nowrap}.ducktools span{font-size:11px;color:var(--mu)}
 .fstep{font-size:12px;color:var(--mu);font-weight:700;text-transform:uppercase;letter-spacing:.6px}
 .fq{font-size:22px;font-weight:800;line-height:1.2;margin:2px 0 4px}
 .fhint{font-size:14px;color:var(--mu);margin-bottom:2px}
@@ -874,7 +883,7 @@ label.f>span{display:block;margin-bottom:4px}
 .stars button{font-size:28px;color:#555;padding:0 3px}
 .stars button.on{color:var(--yl)}
 /* map */
-.mapbox{position:relative;height:calc(100vh - 66px - var(--sb) - var(--st));height:calc(100dvh - 66px - var(--sb) - var(--st));margin:0}
+.mapbox{position:relative;height:calc(100vh - 101px - var(--sb) - var(--st));height:calc(100dvh - 101px - var(--sb) - var(--st));margin:0}
 .mapbox.in-trip{height:calc(100dvh - 300px);min-height:360px;border-radius:var(--r);overflow:hidden;border:1px solid var(--line)}
 .mapbox .leaflet-container{height:100%;width:100%;background:#1b2018}
 .mctl{position:absolute;right:10px;bottom:22px;z-index:500;display:flex;flex-direction:column;gap:8px}
@@ -946,6 +955,7 @@ table.t td.n{text-align:right;font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
+<div id="clockbar"></div>
 <div id="view"></div>
 <nav id="nav">
   <a href="#home" data-n="home"><b>🏠</b>Menu</a>
@@ -1196,7 +1206,7 @@ function wxShort(w){const p=[];if(w.temp!=null&&w.temp!=='')p.push(`<b>${esc(w.t
 
 /* ================= routing & render ================= */
 const ui={tab:'log',tripId:null,homeFilter:'all',q:'',stYr:'all',stType:'all'};
-function route(){const h=decodeURIComponent(location.hash.slice(1))||'home';if(h.startsWith('trips'))return{v:'trips',f:h.split('/')[1]||'hunt'};if(h.startsWith('trip-'))return{v:'trip',id:h.slice(5)};if(h.startsWith('place-'))return{v:'place',id:h.slice(6)};return{v:['home','map','stats','settings','parcels','sun','limits','ducks'].includes(h)?h:'home'}}
+function route(){const h=decodeURIComponent(location.hash.slice(1))||'home';if(h.startsWith('trips'))return{v:'trips',f:h.split('/')[1]||'hunt'};if(h.startsWith('trip-'))return{v:'trip',id:h.slice(5)};if(h.startsWith('place-'))return{v:'place',id:h.slice(6)};return{v:['home','map','stats','settings','parcels','sun','limits','ducks','time','raptors'].includes(h)?h:'home'}}
 function go(h){if(location.hash==='#'+h)render();else location.hash=h}
 ui.nav=[location.hash||'#home'];{const r0=route();if(r0.v==='trips')ui.homeFilter=r0.f}
 window.addEventListener('hashchange',()=>{const h=location.hash||'#home';{const r=route();if(r.v==='trips'){ui.homeFilter=r.f;ui.q=''}}$$('.fullov').forEach(o=>{const b=o.querySelector('[data-back]');if(b)b.click();else o.close&&o.close()});if(ui.nav.length>1&&ui.nav[ui.nav.length-2]===h)ui.nav.pop();else if(ui.nav[ui.nav.length-1]!==h)ui.nav.push(h);if(ui.nav.length>40)ui.nav.shift();closeSheet();hideToast();render();window.scrollTo(0,0)});
@@ -1208,11 +1218,13 @@ function render(){
   const r=route();let html;
   if(r.v==='trip'){const t=trip(r.id);if(!t){go('home');return}if(ui.tripId!==t.id){ui.tripId=t.id;ui.tab=S.active===t.id?'log':(t.events.length?'log':'details')}html=vTrip(t)}
   else if(r.v==='place')html=vPlace(r.id);
-  else html={home:vHome,sun:vSun,limits:vLimits,ducks:vDucks,trips:vTrips,map:vMap,stats:vStats,settings:vSettings,parcels:vParcelsAll}[r.v]();
+  else html={home:vHome,sun:vSun,limits:vLimits,ducks:vDucks,time:vTime,raptors:vRaptors,trips:vTrips,map:vMap,stats:vStats,settings:vSettings,parcels:vParcelsAll}[r.v]();
   $('#view').innerHTML=html;
-  $$('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.n===(r.v==='trip'?'trips':r.v==='place'?'parcels':(r.v==='settings'||r.v==='sun'||r.v==='limits'||r.v==='ducks')?'home':r.v)));
+  $$('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.n===(r.v==='trip'?'trips':r.v==='place'?'parcels':(r.v==='settings'||r.v==='sun'||r.v==='limits'||r.v==='ducks'||r.v==='time'||r.v==='raptors')?'home':r.v)));
   if(r.v==='parcels')drawCombinedThumbs();
   if(r.v==='ducks')fillDuckImgs($('#view'));
+  if(r.v==='time')bindTime();
+  {const cb=$('#clockbar');if(cb)cb.innerHTML=clockBarInner()}
   if(r.v==='parcels'||r.v==='place')setTimeout(initPlaceMaps,0);else if(pmapObj){pmapObj.remove();pmapObj=null}
   const mb=$('.mapbox');if(mb)buildMap(mb,r.v==='trip'?trip(r.id):null);
   if(r.v==='trip'&&ui.tab==='log')startFlow(trip(r.id));
@@ -1231,12 +1243,19 @@ function vTrip(t){
   const hasWx=t.wx&&(t.wx.temp!=null&&t.wx.temp!==''||t.wx.sky||t.wx.wind!=null&&t.wx.wind!=='');
   return`<div class="wrap">
   ${pageHead(`${ty.i} ${esc(ty.l)} ${ty.g==='hunt'?'hunting ':''}trip${live?' · <span style="color:var(--gr)">● LIVE</span>':''}`,esc(tripName(t)),`${esc(tripDateRange(t))}${tripDays(t).length<2&&t.start?' · '+fmtHM(t.start)+(t.end?'–'+fmtHM(t.end):''):''}`,{right:`<button class="btn sm" data-a="tripedit" data-id="${t.id}" style="flex:none">✎ Edit</button>`})}${tripNavHtml(t)}
-  <button class="wxline" data-a="tab" data-tab="details">${hasWx?wxShort(t.wx):t.wxPending?'<span>🌤 Weather will fill in when you have signal — or tap to enter it</span>':'<span>🌤 Tap to add weather</span>'}${live?' '+gpsBadge():''}</button>
-  <div class="tabs">${[['log','Log'],['details','Details'],['map','Map'],...(TYPES[t.type].g==='hunt'?[['parcels','Parcels']]:[])].map(([k,l])=>`<button class="${ui.tab===k?'on':''}" data-a="tab" data-tab="${k}">${l}</button>`).join('')}</div>
-  <div id="tabbody">${ui.tab==='log'?vLog(t):ui.tab==='details'?vDetails(t):ui.tab==='parcels'?vParcels(t):vTripMap(t)}</div>
+  <div class="tabs">${[['log','Log'],['info','🌤 Info'],['details','Details'],['map','Map'],...(TYPES[t.type].g==='hunt'?[['parcels','Parcels']]:[])].map(([k,l])=>`<button class="${ui.tab===k?'on':''}" data-a="tab" data-tab="${k}">${l}</button>`).join('')}</div>
+  <div id="tabbody">${ui.tab==='log'?vLog(t):ui.tab==='info'?vInfo(t):ui.tab==='details'?vDetails(t):ui.tab==='parcels'?vParcels(t):vTripMap(t)}</div>
   </div>`;
 }
 function suggestHtml(t){if(S.active!==t.id||!pos)return'';const s=spotAt(pos.lat,pos.lng);if(!s||s.name===curField(t))return'';return`<button class="suggest" data-a="setfield" data-name="${esc(s.name)}" data-sid="${s.id}">📍 You're at <b>${esc(s.name)}</b> — tap to switch field</button>`}
+function vInfo(t){const live=S.active===t.id;const hasWx=t.wx&&(t.wx.temp!=null&&t.wx.temp!==''||t.wx.sky||t.wx.wind!=null&&t.wx.wind!=='');const cd=curDay(t);const dw=cd!==t.date&&t.dayWx&&t.dayWx[cd]&&t.dayWx[cd].wx;
+  return`${WFT(t)?`<h2 style="margin-top:4px">Setup</h2>${setupBlock(t)}`:''}<h2 style="margin-top:4px">Weather${tripDays(t).length>1?` · Day ${dayNo(t,cd)}`:''}</h2>
+  <button class="card wxline" data-a="tab" data-tab="details" style="padding:12px;font-size:16px">${dw&&(dw.temp!=null||dw.sky)?wxShort(dw):hasWx?wxShort(t.wx):t.wxPending?'<span>🌤 Weather will fill in when you have signal — or tap to enter it</span>':'<span>🌤 Tap to add weather</span>'}</button>
+  ${live?`<div class="sm" style="margin:2px 2px 10px">${gpsBadge()}</div>`:''}
+  ${TYPES[t.type].g==='hunt'?`<h2>Legal shooting</h2>${shootBarHtml(t)}<a href="#sun" class="btn sm" style="text-decoration:none;margin-top:6px">🌅 Sun & alarms page</a>`:''}
+  ${(t.type==='waterfowl'||t.type==='goose')&&typeof limitsBody==='function'?`<h2>Duck limits</h2>${duckLimitsCard(t)}<button class="btn full" data-a="dkid" style="margin-top:6px">🦆 Duck ID — help me identify a bird</button>`:''}
+  ${TYPES[t.type].g==='hunt'?`<div id="tractNow" style="margin-top:12px">${tractNowHtml(t)}</div>`:''}
+  ${t.imported&&t.notes?`<div class="card journal" style="margin-top:12px"><div class="pk" style="font-size:11px">📓 From your ${t.type==='fishing'?'fishing log':'journal'}</div><div style="white-space:pre-wrap;margin-top:4px">${esc(t.notes)}</div></div>`:''}`}
 function vLog(t){
   if(hasFlow(t))return vLogFlow(t);
   if(isSpear(t))return vLogSpear(t);
@@ -1270,7 +1289,7 @@ function timelineHtml(t){
   return`<div class="tl">${items.map(it=>it.f?`<div style="padding:7px 0;border-bottom:1px solid #1d241a"><span class="tm">${fmtT(it.t)}</span><span class="dot field"></span><b>${esc(it.f.name)}</b>${it.f.dogs&&it.f.dogs.length?' <span class="sm">🐕 '+esc(it.f.dogs.join(', '))+'</span>':''} <span class="mu sm">${it.f.end?'('+fmtT(it.f.start)+'–'+fmtT(it.f.end)+')':'(current)'}</span></div>`
     :entryRow(t,it.e)).join('')}</div>`;
 }
-function updateLog(t){if(route().id!==t.id||ui.tab!=='log')return;const tb=$('#tabbody');if(tb){const y=window.scrollY;tb.innerHTML=vLog(t);startFlow(t);window.scrollTo(0,y)}}
+function updateLog(t){if(route().id===t.id&&ui.tab==='info'){const tb=$('#tabbody');if(tb){const y=window.scrollY;tb.innerHTML=vInfo(t);window.scrollTo(0,y)}return}if(route().id!==t.id||ui.tab!=='log')return;const tb=$('#tabbody');if(tb){const y=window.scrollY;tb.innerHTML=vLog(t);startFlow(t);window.scrollTo(0,y)}}
 
 function inputFor(t,path,label,kind,opts,val){
   const id='b_'+path.replace(/\W/g,'_');
@@ -2711,6 +2730,7 @@ async function syncWakeLock(){const t=activeTrip();const want=S.settings.keepAwa
 document.addEventListener('visibilitychange',syncWakeLock);
 loadTracts();
 
+const WFT=t=>t.type==='waterfowl'||t.type==='goose';
 /* ================= Navigation: day view, bottom bar, full-screen logging, editors ================= */
 ui.openHunts={};ui.hl=null;
 let flowOv=null;
@@ -2720,9 +2740,10 @@ function flowTitle(t){const noun=cap(flowNoun(t));const h=t.type==='upland'?curH
 function openFlowScreen(t){
   if(t.type==='upland'&&!curHunt(t)){openHuntStartScreen(t);return}
   closeFlowScreen();const ft=flowTitle(t);
-  flowOv=fullOverlay(`<div class="fohead"><button class="btn sm" id="fsCancel" data-back="1">‹ Back</button><div style="flex:1;text-align:center;min-width:0"><b>${esc(ft.title)}</b><div class="xs mu" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(ft.sub)}</div></div><span style="width:78px"></span></div>
+  flowOv=fullOverlay(`<div class="fohead"><button class="btn sm" id="fsCancel" data-back="1">‹ Back</button><div style="flex:1;text-align:center;min-width:0"><b>${esc(ft.title)}</b><div class="xs mu" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(ft.sub)}</div></div>${WFT(t)?`<button class="icon-btn" id="fsLim" aria-label="Limits">📋</button><button class="icon-btn" id="fsId" aria-label="Duck ID">🦆</button>`:''}<button class="icon-btn" data-a="rapid" aria-label="Raptor ID">🦅</button></div>
     <div class="foscroll"><div id="flBody" style="padding:14px 14px 40px;max-width:720px;margin:0 auto"></div></div>`);
   flowOv.querySelector('#fsCancel').onclick=()=>{const had=ui.flows[t.id]&&Object.keys(ui.flows[t.id].f||{}).length;delete ui.flows[t.id];closeFlowScreen();if(had)toast('Not saved',[],1500)};
+  if(flowOv.querySelector('#fsLim')){flowOv.querySelector('#fsLim').onclick=()=>openLimitsOverlay();flowOv.querySelector('#fsId').onclick=()=>openDuckHelper()}
   delete ui.flows[t.id];
   if(t.type==='upland')openFlush(t);else if(BG[t.type])openBigGame(t);else if(WF[t.type])openWaterfowl(t);
 }
@@ -2784,11 +2805,12 @@ function vLogFlow(t){
     const spotBar=`<button class="fieldbar" style="width:100%;text-align:left" data-a="pickfield"><span style="font-size:20px">📍</span><div class="grow"><div class="xs mu">Spot you're hunting</div><div class="nm">${cf?esc(cf.name):'<span class="mu" style="font-weight:400">Not set — tap to name it</span>'}</div></div><span class="btn sm">${cf?'Change':'Set'}</span></button>`;
     if(view==='spot'){const g=grp(all.slice().sort((a,b)=>a.t-b.t));body=`<h2 style="margin-top:4px">Spots hunted this trip (${g.filter(x=>x[0]).length})</h2>${g.length?g.map(([k,l])=>`<div class="card"><div class="pk" style="font-size:10px">Spot · ${new Set(l.map(e=>dayOf(e.t))).size} day(s)</div><b style="font-size:17px">${esc(k||'No spot named')}</b>${[...new Set(l.map(e=>dayOf(e.t)))].map(d=>`<div class="sm mu" style="margin-top:8px"><b style="color:var(--tx)">Day ${dayNo(t,d)}</b> ${esc(fmtDay(d))}</div>${l.filter(e=>dayOf(e.t)===d).sort((a,b)=>b.t-a.t).map(row).join('')}`).join('')}</div>`).join(''):`<div class="card sm mu">Nothing logged yet.</div>`}`}
     else{const ev=all.filter(e=>dayOf(e.t)===cd).sort((a,b)=>b.t-a.t);const g=grp(ev);
-      body=`${dayH}${spotBar}${usesDogs(t)?`<button class="fieldbar" id="dogbar" style="width:100%;text-align:left" data-a="dogs"><span style="font-size:20px">🐕</span><div class="grow"><div class="xs mu">Dogs</div><div class="nm">${t.curDogs&&t.curDogs.length?esc(t.curDogs.join(', ')):'<span class="mu" style="font-weight:400">No dog — tap to add</span>'}</div></div><span class="btn sm">Edit</span></button>`:''}
-      ${SPREAD_TYPES.includes(t.type)?spreadBar(t):''}
+      const setupHtml=`${spotBar}${usesDogs(t)?`<button class="fieldbar" id="dogbar" style="width:100%;text-align:left" data-a="dogs"><span style="font-size:20px">🐕</span><div class="grow"><div class="xs mu">Dogs</div><div class="nm">${t.curDogs&&t.curDogs.length?esc(t.curDogs.join(', ')):'<span class="mu" style="font-weight:400">No dog — tap to add</span>'}</div></div><span class="btn sm">Edit</span></button>`:''}
+      ${SPREAD_TYPES.includes(t.type)?spreadBar(t):''}`;
+      body=`${dayH}${WFT(t)?setupLine(t,cf):setupHtml}
       <h2>${cap(noun)}s this day (${ev.length})</h2>${ev.length?g.map(([k,l])=>`<div class="card" style="padding:4px 8px">${g.length>1||k?`<div class="pk" style="font-size:10px;padding:8px 4px 2px">📍 ${esc(k||'No spot named')}</div>`:''}${l.map(row).join('')}</div>`).join(''):`<div class="card sm mu" style="padding:12px">Nothing yet this day — tap <b>＋ ${cap(noun)}</b> below.</div>`}`}}
-  body=(t.imported&&t.notes?`<div class="card journal"><div class="pk" style="font-size:11px">📓 From your journal</div><div style="white-space:pre-wrap;margin-top:4px">${esc(t.notes)}</div></div>`:'')+dayBar(t)+(S.active===t.id&&cd===todayStr()?shootBarHtml(t):'')+duckLimitsCard(t)+viewToggle(t)+body;
-  return`${TYPES[t.type].g==='hunt'?`<div id="tractNow">${tractNowHtml(t)}</div>`:''}${body}
+  body=(t.imported&&t.notes&&!WFT(t)?`<div class="card journal"><div class="pk" style="font-size:11px">📓 From your journal</div><div style="white-space:pre-wrap;margin-top:4px">${esc(t.notes)}</div></div>`:'')+dayBar(t)+(WFT(t)?duckToolsHtml(t):(S.active===t.id&&cd===todayStr()?shootBarHtml(t):''))+viewToggle(t)+body;
+  return`${TYPES[t.type].g==='hunt'&&!WFT(t)?`<div id="tractNow">${tractNowHtml(t)}</div>`:''}${body}
     ${peopleBar(t)}
     <div style="margin-top:18px">${t.done&&!live?'':`<button class="btn pri full" data-a="finishtrip" style="min-height:54px;font-size:17px">🏁 Finish trip</button>`}${live?`<button class="btn full" data-a="endtrip" style="margin-top:8px">■ Stop for today — more days to come</button>`:tripDays(t).includes(todayStr())&&!S.active?`<button class="btn full" data-a="resume">▶ Resume — hunting again today</button>`:''}<button class="btn full" data-a="tripedit" data-id="${t.id}" style="margin-top:10px;color:var(--mu)">✎ Edit or 🗑 delete this trip</button></div>
     <div style="height:84px"></div>${actionBar(t)}`}
@@ -2917,6 +2939,11 @@ function justDoneCard(t){const h=t.fields.find(f=>f.id===ui.huntDone[t.id]&&f.en
       :`<button class="btn pri full" data-a="huntmap" data-id="${h.id}" style="min-height:54px;margin-top:10px">🗺️ Mark this parcel on the atlas${S.settings.atlas&&gpsFor(t,h)?' (GPS finds the page)':''}</button>`}
     <div class="row" style="margin-top:8px;gap:8px"><button class="btn sm" data-a="huntreopen" data-id="${h.id}" style="flex:1">↺ Keep hunting it</button><button class="btn sm" data-a="huntdonex" style="flex:1">Hide</button></div></div>`}
 
+/* duck hunts: spot, dogs and spread live on the Info tab; one tappable line here */
+function setupLine(t,cf){const T=typeof spreadTotals==='function'?spreadTotals(t.spread):{n:0};const bits=[cf?'📍 '+cf.name:'📍 <span class="mu">no spot</span>',usesDogs(t)&&t.curDogs&&t.curDogs.length?'🐕 '+t.curDogs.join(', '):'',T.n?T.n+' decoys':''].filter(Boolean);
+  return`<button class="setupline" data-a="tab" data-tab="info"><span style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${bits.map(b=>b.startsWith('📍 <span')?b:esc(b)).join(' · ')}</span><span class="xs" style="color:var(--ac);flex:none">✎ Info</span></button>`}
+function setupBlock(t){const cf=t.fields.find(f=>!f.end);return`<button class="fieldbar" style="width:100%;text-align:left" data-a="pickfield"><span style="font-size:20px">📍</span><div class="grow"><div class="xs mu">Spot you're hunting</div><div class="nm">${cf?esc(cf.name):'<span class="mu" style="font-weight:400">Not set — tap to name it</span>'}</div></div><span class="btn sm">${cf?'Change':'Set'}</span></button>${usesDogs(t)?`<button class="fieldbar" id="dogbar" style="width:100%;text-align:left" data-a="dogs"><span style="font-size:20px">🐕</span><div class="grow"><div class="xs mu">Dogs</div><div class="nm">${t.curDogs&&t.curDogs.length?esc(t.curDogs.join(', ')):'<span class="mu" style="font-weight:400">No dog — tap to add</span>'}</div></div><span class="btn sm">Edit</span></button>`:''}${SPREAD_TYPES.includes(t.type)?spreadBar(t):''}`}
+
 /* ================= Page headers, main menu, trip list, multi-day trips ================= */
 function pageHead(kicker,title,sub,o={}){
   const left=o.back===false?'':ui.nav.length>1?backBtn():(o.home?`<a href="#home" class="btn sm" style="text-decoration:none;flex:none">‹ Menu</a>`:'');
@@ -2971,7 +2998,7 @@ function vHome(){
   <div class="mgrid">
     ${tile('#trips','📓','Hunting trips',H.length+' logged')}${tile('#trips/fish','🎣','Fishing trips',F.length+' logged')}
     ${tile('#parcels','📍','Parcels','every spot, by season')}${tile('#map','🗺️','Map','pins & KDWP tracts')}
-    ${tile('#stats','📊','Stats','')}${tile('#sun','🌅','Sun & hours','alarms, sunrise')}${tile('#limits','📋','Duck limits','Colorado SE Zone')}${tile('#ducks','🦆','Duck ID','USFWS guide · quiz')}${tile('#settings','⚙️','Settings','atlas, backup…')}
+    ${tile('#stats','📊','Stats','')}${tile('#sun','🌅','Sun & hours','alarms, sunrise')}${tile('#limits','📋','Duck limits','Colorado SE Zone')}${tile('#ducks','🦆','Duck ID','USFWS guide · quiz')}${tile('#raptors','🦅','Raptor ID','hawks, eagles, owls')}${tile('#time','🕐','Time & drive home','time zones, leave-by')}${tile('#settings','⚙️','Settings','atlas, backup…')}
   </div>
   ${recent.length?`<h2>Recent trips</h2>${tripListHtml(recent)}<a href="#trips/all" class="btn full" style="text-decoration:none;margin-top:4px">See all trips ›</a>`:''}
   </div>`}
@@ -3207,6 +3234,7 @@ function ringAlarm(title,sub,secs=20){const ac=sunAudio();stopRing();let n=0;
   try{if('Notification'in window&&Notification.permission==='granted'&&document.hidden)navigator.serviceWorker.ready.then(r=>r.showNotification('Field Log — '+title.replace(/<[^>]+>/g,''),{body:sub.replace(/<[^>]+>/g,''),vibrate:[600,300,600],tag:'shoot'}))}catch(e){}}
 function stopRing(){if(!sunRing)return;clearInterval(sunRing.iv);clearTimeout(sunRing.to);sunRing.el.remove();sunRing=null;try{navigator.vibrate&&navigator.vibrate(0)}catch(e){}}
 function sunTick(){const t=activeTrip();const bar=document.getElementById('shootBar');
+  {const dt=document.getElementById('duckTools');if(t&&dt&&typeof duckToolsHtml==='function'){const tmp=document.createElement('div');tmp.innerHTML=duckToolsHtml(t);if(tmp.firstElementChild&&dt.innerHTML!==tmp.firstElementChild.innerHTML)dt.innerHTML=tmp.firstElementChild.innerHTML}}
   if(t&&bar){const tmp=document.createElement('div');tmp.innerHTML=shootBarHtml(t);if(tmp.firstElementChild&&bar.innerHTML!==tmp.firstElementChild.innerHTML)bar.innerHTML=tmp.firstElementChild.innerHTML}
   if(!t||S.settings.sunAlarm===false||TYPES[t.type].g!=='hunt')return;const day=todayStr();const w=pos?{lat:pos.lat,lng:pos.lng}:t.lat!=null?{lat:t.lat,lng:t.lng}:sunWhere();const L=legalHours(t.type,day,w.lat,w.lng);if(!L)return;
   const warn=S.settings.sunWarn??15;const now=Date.now();S.settings.sunFired=S.settings.sunFired||{};const f=S.settings.sunFired;Object.keys(f).forEach(k=>{if(!k.startsWith(day))delete f[k]});
@@ -3303,8 +3331,11 @@ function duckLimitsCard(t){if(t.type!=='waterfowl'||S.settings.showDuckLimits===
     <div class="xs mu">6 ducks · 5 mallards (2 hens) · 3 pintail · 3 wood duck · 2 canvasback · 2 redhead · 1 scaup</div>
     ${warn.length?`<div class="sm" style="color:#ff6b5e;font-weight:800;margin-top:3px">⚠️ Over the limit: ${esc(warn.join(', '))}</div>`:full?`<div class="sm" style="color:var(--yl);font-weight:800;margin-top:3px">Limit reached${nh>1?' for the party':''}</div>`:''}</span><span class="mu">›</span></div></a>`}
 /* full page */
-function vLimits(){const z=regZone();const t=activeTrip();const live=t&&t.type==='waterfowl'?t:null;const c=live?duckCount(live,todayStr()):null;const nh=live?1+(live.people||[]).length:1;
-  return`<div class="wrap">${pageHead('Bag limits','Duck limits',`${esc(z.name)} · ${esc(z.season)} season`,{home:true})}
+function vLimits(){const z=regZone();return`<div class="wrap">${pageHead('Bag limits','Duck limits',`${esc(z.name)} · ${esc(z.season)} season`,{home:true})}${limitsBody()}</div>`}
+function limitsBody(){const z=regZone();const t=activeTrip();const live=t&&(t.type==='waterfowl'||t.type==='goose')?t:null;const c=live?duckCount(live,todayStr()):null;const nh=live?1+(live.people||[]).length:1;
+  return`${live?`<h2>Today on your hunt${nh>1?` · party of ${nh}`:''}</h2><div class="card">${limitBar(c.total,z.bag*nh,'All ducks','')}${limitBar(c.mallard||0,5*nh,'Mallards','')}${limitBar(c.hen,2*nh,'Hen mallards','')}
+      ${z.subs.filter(s=>s.k!=='mallard').map(s=>limitBar(c[s.k]||0,s.n*nh,s.l,'')).join('')}${c.coot?limitBar(c.coot,z.coot*nh,'Coots',''):''}
+      <div class="xs mu" style="margin-top:6px">Counts every bird logged on today's flocks${nh>1?' for the whole party; party maximums are per-hunter limits × '+nh:''}.</div></div>`:''}
   <div class="card"><div class="pk" style="font-size:11px">${esc(z.flyway)} · ${esc(z.name)}</div><div class="sm" style="margin-top:4px">${esc(z.area)}</div>
     <div style="margin-top:8px"><b>${esc(z.datesTxt)}</b></div><div class="sm" style="margin-top:2px">${seasonStatus(z)}</div>
     <div class="xs mu" style="margin-top:4px">Shooting hours: ${esc(z.hours)}</div></div>
@@ -3314,12 +3345,21 @@ function vLimits(){const z=regZone();const t=activeTrip();const live=t&&t.type==
     ${z.subs.map(s=>`<div class="row lrow"><span>${esc(s.l)}${s.note?`<div class="xs mu">${esc(s.note)}</div>`:''}</span><span class="limn">${s.n}</span></div>`).join('')}
     <div class="row lrow" style="margin-top:8px;border-top:2px solid var(--line);padding-top:10px"><span><b>Coots</b><div class="xs mu">separate from the duck bag</div></span><span class="limn">${z.coot}</span></div>
     <div class="xs mu" style="margin-top:10px">Possession limit: ${z.poss} daily bags — ${z.bag*z.poss} ducks and ${z.coot*z.poss} coots. Gadwall, wigeon, teal, shoveler and other ducks count only toward the ${z.bag}.</div></div>
-  ${live?`<h2>Today on your hunt${nh>1?` · party of ${nh}`:''}</h2><div class="card">${limitBar(c.total,z.bag*nh,'All ducks','')}${limitBar(c.mallard||0,5*nh,'Mallards','')}${limitBar(c.hen,2*nh,'Hen mallards','')}
-      ${z.subs.filter(s=>s.k!=='mallard').map(s=>limitBar(c[s.k]||0,s.n*nh,s.l,'')).join('')}${c.coot?limitBar(c.coot,z.coot*nh,'Coots',''):''}
-      <div class="xs mu" style="margin-top:6px">Counts every bird logged on today's flocks${nh>1?' for the whole party; party maximums are per-hunter limits × '+nh:''}.</div></div>`:''}
   <div class="xs mu" style="margin:14px 2px">Source: ${esc(z.src)} (checked ${esc(z.checked)}). Regulations change each season — confirm with the current brochure: <a href="${z.url}" target="_blank" rel="noopener" style="color:var(--ac)">cpw.state.co.us</a></div>
-  <label class="row card" style="justify-content:space-between"><span class="sm"><b>Show limits on duck trips</b><div class="xs mu">A running count against the limits on each duck hunt</div></span><input type="checkbox" id="limShow" ${S.settings.showDuckLimits!==false?'checked':''} style="width:26px;height:26px;flex:none"></label>
-  </div>`}
+  <label class="row card" style="justify-content:space-between"><span class="sm"><b>Show limits on duck trips</b><div class="xs mu">A running count against the limits on each duck hunt</div></span><input type="checkbox" id="limShow" ${S.settings.showDuckLimits!==false?'checked':''} style="width:26px;height:26px;flex:none"></label>`}
+
+/* ---------- quick tools on a duck hunt: legal time, limits, duck ID — one row ---------- */
+function legalShort(t){const w=t.lat!=null?{lat:t.lat,lng:t.lng}:sunWhere();const day=curDay(t);const L=legalHours(t.type,day,w.lat,w.lng);if(!L)return['⏰','Hours',''];
+  if(day!==todayStr())return['⏰',`${fmtClock(L.start)}–${fmtClock(L.end)}`,''];const now=Date.now();
+  if(now<L.start)return['⏰',`Opens in ${untilTxt(L.start-now)}`,'var(--yl)'];if(now<L.end)return['⏰',`${untilTxt(L.end-now)} left`,'var(--gr)'];return['⏰','Closed','#ff6b5e']}
+function duckToolsHtml(t){if(t.type!=='waterfowl'&&t.type!=='goose')return'';const z=regZone();const c=duckCount(t,curDay(t));const nh=1+(t.people||[]).length;
+  const over=c.total>z.bag*nh||z.subs.some(s=>(c[s.k]||0)>s.n*nh)||c.hen>2*nh;const full=c.total>=z.bag*nh;const[li,lt,lc]=legalShort(t);
+  return`<div class="ducktools" id="duckTools">
+    <button data-a="tab" data-tab="info"><b style="${lc?'color:'+lc:''}">${li} ${esc(lt)}</b><span>Legal hours</span></button>
+    <button data-a="limov" style="${over?'border-color:#e5534b':full?'border-color:var(--yl)':''}"><b style="${over?'color:#ff6b5e':full?'color:var(--yl)':''}">📋 ${c.total} / ${z.bag*nh}</b><span>${over?'Over limit!':'Limits'}</span></button>
+    <button data-a="dkid"><b>🦆 Duck ID</b><span>Help me ID</span></button></div>`}
+function openLimitsOverlay(){const z=regZone();const ov=fullOverlay(`<div class="fohead"><button class="btn sm" id="loBack" data-back="1">‹ Back</button><div style="flex:1;text-align:center"><b>Duck limits</b><div class="xs mu">${esc(z.name)} · ${esc(z.season)}</div></div><span style="width:60px"></span></div><div class="foscroll" style="padding:12px">${limitsBody()}</div>`);
+  ov.querySelector('#loBack').onclick=()=>ov.close()}
 
 /* ================= Duck ID — "Ducks at a Distance" (USFWS, Bob Hines) ================= */
 // size: s ≤16", m 17–21", l ≥22". tags drive the ID helper. lim = key in the bag-limit table. app = species name used when logging.
@@ -3724,6 +3764,302 @@ function sketchGps(t,P){const A=S.settings.atlas;const g=A&&A.geo&&A.geo[P.page]
   const marks=t.events.filter(e=>e.huntId===h.id&&e.lat!=null&&(e.fl||e.h)).map(e=>{const[x,y]=N(e.lat,e.lng);const kill=e.h||(e.fl&&e.fl.shot==='Fell');return{t:kill?'harvest':e.fl&&NONE(e.fl)?'seen':'flush',x,y}});
   if(track.length<2&&!marks.length)return null;return{track,marks}}
 
+/* ================= Clock, time zones, and "be home by" ================= */
+const DEV_TZ=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||'America/Denver'}catch(e){return'America/Denver'}})();
+// Colorado + the four western Kansas counties are Mountain time; the rest of Kansas is Central
+function zoneAt(lat,lng){if(lat==null)return null;
+  if(lat>=36.99&&lat<=41.01&&lng>=-109.06&&lng<-102.04)return'America/Denver';
+  if(lat>=36.99&&lat<=40.01&&lng>=-102.06&&lng<=-94.58){
+    const mtnEdge=lat>39.57?null:lat>39.13?-101.39:lat>38.70?-101.48:lat>38.26?-101.57:lat>37.74?-101.53:null;
+    return mtnEdge&&lng<mtnEdge?'America/Denver':'America/Chicago'}
+  return null}
+const TZ_NAMES={'America/Denver':'Mountain','America/Chicago':'Central','America/New_York':'Eastern','America/Los_Angeles':'Pacific','America/Phoenix':'Arizona'};
+function curZone(){const w=pos&&Date.now()-pos.t<900000?pos:(S.settings.lastPos||null);const z=w&&zoneAt(w.lat,w.lng);return{tz:z||DEV_TZ,byGps:!!z}}
+function homeTz(){return(S.settings.home&&S.settings.home.tz)||DEV_TZ}
+function fmtIn(tz,d,o){try{return new Date(d).toLocaleTimeString([],Object.assign({hour:'numeric',minute:'2-digit',timeZone:tz},o||{}))}catch(e){return new Date(d).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}}
+function tzAbbr(tz,d=Date.now()){try{const p=new Intl.DateTimeFormat('en-US',{timeZone:tz,timeZoneName:'short'}).formatToParts(new Date(d)).find(x=>x.type==='timeZoneName');return p?p.value:''}catch(e){return''}}
+function tzOffMin(tz,d){const dt=new Date(d);const p={};new Intl.DateTimeFormat('en-US',{timeZone:tz,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'}).formatToParts(dt).forEach(x=>p[x.type]=x.value);
+  const asUTC=Date.UTC(+p.year,+p.month-1,+p.day,+p.hour%24,+p.minute,+p.second);return Math.round((asUTC-dt.getTime())/6e4)}
+function wallTs(dateStr,timeStr,tz){const[y,m,d]=dateStr.split('-').map(Number);const[hh,mm]=timeStr.split(':').map(Number);const guess=Date.UTC(y,m-1,d,hh,mm);let ts=guess-tzOffMin(tz,guess)*6e4;ts=guess-tzOffMin(tz,ts)*6e4;return ts}
+function dateIn(tz,d=Date.now()){const p={};new Intl.DateTimeFormat('en-US',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(d)).forEach(x=>p[x.type]=x.value);return`${p.year}-${p.month}-${p.day}`}
+const hm=ms=>{const m=Math.max(0,Math.round(ms/6e4));return m<60?m+' min':Math.floor(m/60)+' hr'+(m%60?' '+(m%60)+' min':'')};
+
+/* ---------- drive home ---------- */
+function hereNow(){if(pos&&Date.now()-pos.t<900000)return{lat:pos.lat,lng:pos.lng,src:'GPS'};const t=activeTrip();if(t&&t.lat!=null)return{lat:t.lat,lng:t.lng,src:'trip'};const lp=S.settings.lastPos;return lp?{lat:lp.lat,lng:lp.lng,src:'last fix'}:null}
+function driveEst(){const B=S.settings.homeBy||{};if(B.manualMin)return{min:B.manualMin,how:'your drive time'};const H=S.settings.home;const w=hereNow();if(!H||H.lat==null||!w)return null;
+  const mi=distM(w.lat,w.lng,H.lat,H.lng)/1609.34;const road=mi*1.25;const mph=S.settings.driveMph||60;return{min:Math.round(road/mph*60),mi:Math.round(road),how:`~${Math.round(road)} road mi at ${mph} mph`}}
+function leavePlan(){const B=S.settings.homeBy;if(!B||!B.arrive)return null;const d=driveEst();if(!d)return{arrive:B.arrive,noDrive:true};const buf=B.buffer??15;const leave=B.arrive-(d.min+buf)*6e4;return{arrive:B.arrive,leave,drive:d,buf}}
+
+/* ---------- always-visible clock bar ---------- */
+function clockBarInner(){const now=Date.now();const z=curZone();const htz=homeTz();const P=leavePlan();
+  const same=tzOffMin(z.tz,now)===tzOffMin(htz,now);
+  let leave='';if(P&&!P.noDrive){const left=P.leave-now;leave=left>0?`<span class="cb-leave ${left<1800000?'soon':''}">🚗 Leave ${dateIn(z.tz,P.leave)!==dateIn(z.tz,now)?fmtIn(z.tz,P.leave,{weekday:'short'}):fmtIn(z.tz,P.leave)}${left<6*36e5?' · '+hm(left):''}</span>`:P.arrive>now?`<span class="cb-leave late">🚗 Leave now!</span>`:''}
+  else if(P&&P.noDrive)leave=`<span class="cb-leave">🚗 Set home to time the drive</span>`;
+  return`<a href="#time" class="cb-now"><b>${fmtIn(z.tz,now)}</b> <span>${tzAbbr(z.tz,now)}</span></a>${same?'':`<a href="#time" class="cb-home">🏠 ${fmtIn(htz,now)}</a>`}${leave?`<a href="#time" style="text-decoration:none;min-width:0">${leave}</a>`:''}<button class="cb-rap" data-a="rapid" aria-label="Raptor ID">🦅</button>`}
+function updClock(){const el=document.getElementById('clockbar');if(el){const h=clockBarInner();if(el.innerHTML!==h)el.innerHTML=h}homeAlarmCheck();const tp=document.getElementById('timeLive');if(tp&&route().v==='time'){const n=timeLiveHtml();if(tp.innerHTML!==n)tp.innerHTML=n}}
+function homeAlarmCheck(){const P=leavePlan();if(!P||P.noDrive)return;const B=S.settings.homeBy;const now=Date.now();B.fired=B.fired||{};const z=curZone();
+  const warn=(B.warn??30)*6e4;
+  if(warn&&now>=P.leave-warn&&now<P.leave&&!B.fired.w){B.fired.w=1;save();ringAlarm(`Leave in ${hm(P.leave-now)}`,`Start driving by <b>${fmtIn(z.tz,P.leave)}</b> to be home by ${fmtIn(homeTz(),P.arrive)} ${tzAbbr(homeTz(),P.arrive)}`,12)}
+  if(now>=P.leave&&now<P.leave+15*6e4&&!B.fired.l){B.fired.l=1;save();ringAlarm('Time to head home',`Leave now to be home by ${fmtIn(homeTz(),P.arrive)} ${tzAbbr(homeTz(),P.arrive)} (${P.drive.min+P.buf} min with stops)`,20)}}
+setInterval(updClock,10000);
+
+/* ---------- page ---------- */
+function timeLiveHtml(){const now=Date.now();const z=curZone();const htz=homeTz();const P=leavePlan();const H=S.settings.home;
+  const zn=tz=>TZ_NAMES[tz]||tz.split('/').pop().replace(/_/g,' ');
+  return`<div class="card" style="text-align:center;padding:16px 12px"><div class="xs mu">Time here</div><div style="font-size:44px;font-weight:800;line-height:1.1">${fmtIn(z.tz,now)}</div>
+      <div class="sm"><b>${zn(z.tz)} time</b> · ${tzAbbr(z.tz,now)}</div><div class="xs mu" style="margin-top:2px">${z.byGps?'from your GPS location':'from your phone'}${z.byGps&&tzOffMin(z.tz,now)!==tzOffMin(DEV_TZ,now)?` — your phone is still on ${zn(DEV_TZ)} (${fmtIn(DEV_TZ,now)})`:''}</div></div>
+    <div class="card row" style="justify-content:space-between"><span><div class="xs mu">🏠 Time at home${H&&H.name?' · '+esc(H.name):''}</div><b style="font-size:22px">${fmtIn(htz,now)}</b> <span class="sm">${tzAbbr(htz,now)}</span></span><span class="sm mu">${tzOffMin(z.tz,now)===tzOffMin(htz,now)?'same as here':(tzOffMin(htz,now)-tzOffMin(z.tz,now))/60>0?`home is ${(tzOffMin(htz,now)-tzOffMin(z.tz,now))/60} hr ahead`:`home is ${(tzOffMin(z.tz,now)-tzOffMin(htz,now))/60} hr behind`}</span></div>
+    ${P?P.noDrive?`<div class="card" style="border-color:var(--yl)"><b>Home by ${fmtIn(htz,P.arrive)} ${tzAbbr(htz,P.arrive)}</b><div class="sm">Set your home location below (or type your drive time) so I can tell you when to leave.</div></div>`
+      :`<div class="card leavecard ${P.leave-now<1800000?'soon':''}"><div class="xs mu">🚗 Start driving by</div><div style="font-size:34px;font-weight:800;line-height:1.1">${dateIn(z.tz,P.leave)!==dateIn(z.tz,now)?fmtIn(z.tz,P.leave,{weekday:'short'}):fmtIn(z.tz,P.leave)} <span class="sm">${tzAbbr(z.tz,P.leave)}</span></div>
+        <div class="sm" style="margin-top:2px"><b>${P.leave>now?hm(P.leave-now)+' from now':P.arrive>now?'Leave now — you’re past it':'Past your home-by time'}</b></div>
+        <div class="xs mu" style="margin-top:6px">Home by ${fmtIn(htz,P.arrive,{weekday:'short'})} ${tzAbbr(htz,P.arrive)} · drive ${hm(P.drive.min*6e4)} (${esc(P.drive.how)}) + ${P.buf} min for stops</div></div>`:''}`}
+function vTime(){const H=S.settings.home;const B=S.settings.homeBy||{};const htz=homeTz();const today=dateIn(htz);const tmr=dateIn(htz,Date.now()+864e5);
+  const ad=B.arrive?dateIn(htz,B.arrive):today;const at=B.arrive?fmtIn(htz,B.arrive,{hour:'2-digit',minute:'2-digit',hourCycle:'h23'}):'';
+  return`<div class="wrap">${pageHead('Clock','Time & drive home',`Time zone here, time at home, and when to leave`,{home:true})}
+  <div id="timeLive">${timeLiveHtml()}</div>
+  <h2>🏠 Be home by</h2>
+  <div class="card">
+    <div class="chips" id="hbDay">${[[today,'Today'],[tmr,'Tomorrow']].map(([d,l])=>`<button class="chip ${ad===d?'on':''}" data-d="${d}">${l}</button>`).join('')}</div>
+    <div class="grid2" style="margin-top:10px"><label class="f"><span>Home by (home time · ${tzAbbr(htz)})</span><input type="time" id="hbT" value="${esc(at)}" style="font-size:20px"></label>
+      <label class="f"><span>Stops / gas buffer</span><select id="hbBuf">${[0,10,15,20,30,45,60].map(m=>`<option value="${m}" ${(B.buffer??15)===m?'selected':''}>${m} min</option>`).join('')}</select></label>
+      <label class="f"><span>Warn me before leaving</span><select id="hbWarn">${[0,15,30,45,60].map(m=>`<option value="${m}" ${(B.warn??30)===m?'selected':''}>${m?m+' min before':'No warning'}</option>`).join('')}</select></label>
+      <label class="f"><span>Drive time (optional)</span><input id="hbMan" type="number" inputmode="numeric" placeholder="auto" value="${B.manualMin?esc(B.manualMin):''}"><span class="xs mu">minutes — leave blank to figure it from GPS</span></label></div>
+    <div class="row" style="gap:8px;margin-top:12px"><button class="btn pri" id="hbGo" style="flex:2;min-height:52px">⏱ Start the countdown</button>${B.arrive?`<button class="btn" id="hbClr" style="flex:1">Clear</button>`:''}</div>
+    <div class="xs mu" style="margin-top:8px">An alarm rings when it’s time to start driving (and a warning before). Like the sunrise alarms, the app needs to be open — or in the background with notifications allowed — to ring.</div></div>
+  <h2>Home</h2>
+  <div class="card">${H?`<b>${esc(H.name||'Home')}</b><div class="xs mu">${H.lat!=null?(+H.lat).toFixed(4)+', '+(+H.lng).toFixed(4)+' · ':''}${TZ_NAMES[H.tz]||H.tz} time</div>`:'<div class="sm mu">Not set yet.</div>'}
+    <label class="f" style="margin-top:10px"><span>Name</span><input id="hmN" value="${esc(H&&H.name||'')}" placeholder="Pueblo"></label>
+    <div class="row" style="gap:8px;margin-top:8px"><input id="hmLat" type="number" inputmode="decimal" step="any" placeholder="Latitude" value="${esc(H&&H.lat!=null?H.lat:'')}" style="flex:1;min-width:0"><input id="hmLng" type="number" inputmode="decimal" step="any" placeholder="Longitude" value="${esc(H&&H.lng!=null?H.lng:'')}" style="flex:1;min-width:0"></div>
+    <div class="chips" style="margin-top:8px">${HOME_PICKS.map(([n,la,lo],i)=>`<button class="chip" data-hp="${i}">${n}</button>`).join('')}</div>
+    <div class="grid2" style="margin-top:10px"><label class="f"><span>Home time zone</span><select id="hmTz">${['America/Denver','America/Chicago','America/New_York','America/Los_Angeles','America/Phoenix'].map(z=>`<option value="${z}" ${homeTz()===z?'selected':''}>${TZ_NAMES[z]}</option>`).join('')}</select></label>
+      <label class="f"><span>Usual highway speed</span><select id="hmMph">${[50,55,60,65,70,75].map(v=>`<option ${(S.settings.driveMph||60)===v?'selected':''}>${v}</option>`).join('')}</select></label></div>
+    <div class="row" style="gap:8px;margin-top:10px"><button class="btn" id="hmHere" style="flex:1">📍 I’m home now</button><button class="btn pri" id="hmSave" style="flex:1">Save home</button></div></div>
+  </div>`}
+const HOME_PICKS=[['Pueblo',38.254,-104.609],['Pueblo West',38.350,-104.722],['Colorado Springs',38.834,-104.821],['Cañon City',38.441,-105.242],['La Junta',37.985,-103.544],['Lamar',38.087,-102.621]];
+function bindTime(){if(!$('#hbGo'))return;const htz=homeTz();let day=$('#hbDay .chip.on')?$('#hbDay .chip.on').dataset.d:dateIn(htz);
+  $$('#hbDay .chip').forEach(b=>b.onclick=()=>{day=b.dataset.d;$$('#hbDay .chip').forEach(x=>x.classList.toggle('on',x===b))});
+  $('#hbGo').onclick=()=>{const tv=$('#hbT').value;if(!tv){toast('Pick the time you need to be home',[],2000);return}let ts=wallTs(day,tv,htz);if(ts<Date.now()&&day===dateIn(htz)){ts+=864e5;toast('That time already passed today — set for tomorrow',[],2500)}
+    const m=+$('#hbMan').value;S.settings.homeBy={arrive:ts,buffer:+$('#hbBuf').value,warn:+$('#hbWarn').value,manualMin:m>0?m:null,fired:{}};save();sunAudio();
+    if('Notification'in window&&Notification.permission==='default')Notification.requestPermission();
+    if(!S.settings.home&&!(m>0))toast('Now set your home below so the drive time can be worked out',[],3500);render()};
+  if($('#hbClr'))$('#hbClr').onclick=()=>{delete S.settings.homeBy;save();render()};
+  $$('[data-hp]').forEach(b=>b.onclick=()=>{const[n,la,lo]=HOME_PICKS[+b.dataset.hp];$('#hmN').value=n;$('#hmLat').value=la;$('#hmLng').value=lo;$('#hmTz').value=zoneAt(la,lo)||'America/Denver'});
+  $('#hmHere').onclick=()=>{if(!pos||Date.now()-pos.t>120000){startGPS();toast('Getting a GPS fix — tap again in a few seconds',[],2500);return}$('#hmLat').value=pos.lat.toFixed(5);$('#hmLng').value=pos.lng.toFixed(5);const z=zoneAt(pos.lat,pos.lng);if(z)$('#hmTz').value=z};
+  $('#hmSave').onclick=()=>{const la=$('#hmLat').value,lo=$('#hmLng').value;S.settings.home={name:$('#hmN').value.trim()||'Home',lat:la===''?null:+la,lng:lo===''?null:+lo,tz:$('#hmTz').value};S.settings.driveMph=+$('#hmMph').value;save();toast('🏠 Home saved',[],1500);render()}}
+
+/* ================= Raptor ID — hawks, eagles, falcons, owls of Kansas & Colorado ================= */
+// silhouette shapes (top view in flight) by group
+const RG={
+ buteo:{l:'Buteos (soaring hawks)',sh:{span:74,chord:30,sweep:6,tip:'finger',tl:24,tw:13,tail:'fan',head:7,fwd:2},hd:'mod',d:'Broad wings, short fanned tail; soar in circles, perch on poles.'},
+ accip:{l:'Accipiters (forest hawks)',sh:{span:56,chord:24,sweep:4,tip:'round',tl:40,tw:9,tail:'long',head:7,fwd:3},hd:'flat',d:'Short rounded wings, long tail; flap-flap-glide, ambush birds.'},
+ falcon:{l:'Falcons',sh:{span:68,chord:22,sweep:20,tip:'point',tl:32,tw:9,tail:'long',head:7,fwd:4},hd:'flat',d:'Pointed wings, fast powerful wingbeats, long tail.'},
+ harrier:{l:'Harrier',sh:{span:78,chord:20,sweep:10,tip:'round',tl:40,tw:9,tail:'long',head:7,fwd:4},hd:'V',d:'Long narrow wings held in a V, long tail, low over fields.'},
+ eagle:{l:'Eagles',sh:{span:94,chord:32,sweep:4,tip:'finger',tl:26,tw:14,tail:'fan',head:10,fwd:0},hd:'bow',d:'Huge, plank-like wings with long “fingers”; big head.'},
+ vulture:{l:'Vultures',sh:{span:92,chord:28,sweep:6,tip:'finger',tl:28,tw:11,tail:'long',head:4,fwd:0},hd:'V',d:'Long wings in a V, tiny head, rocks side to side.'},
+ osprey:{l:'Osprey',sh:{span:88,chord:20,sweep:26,tip:'finger',tl:24,tw:9,tail:'square',head:7,fwd:12,bend:1},hd:'gull',d:'Long narrow wings bent at the wrist like an “M”.'},
+ kite:{l:'Kites',sh:{span:70,chord:18,sweep:22,tip:'point',tl:32,tw:11,tail:'notch',head:6,fwd:3},hd:'flat',d:'Pointed wings, graceful, falcon-like.'},
+ owl:{l:'Owls',sh:{span:64,chord:30,sweep:4,tip:'round',tl:16,tw:12,tail:'square',head:13,fwd:2},hd:'flat',d:'Big round head, no neck, short tail, soft floppy wingbeats.'}};
+// months present in Kansas/Colorado (1–12). tags drive the helper.
+const RP=[
+ {k:'rtha',wp:'Red-tailed hawk',aud:'Red-tailed Hawk',n:'Red-tailed hawk',g:'buteo',sz:'l',len:'19–25″',ws:'4 ft',m:[1,2,3,4,5,6,7,8,9,10,11,12],
+  key:'The hawk on the pole. Adults have a brick-red tail. Most show a dark “belly band” of streaks across a white chest and a dark bar on the leading edge of the underwing.',
+  flight:'Soars in wide circles; sometimes hangs in the wind (kiting) over a field.',perch:'Upright on poles, posts and tree tops along roads.',voice:'Hoarse, screaming keee-arrr.',
+  note:'Very variable: dark “Harlan’s” birds have whitish, mottled tails; pale “Krider’s” birds are very white. Young birds have a brown, banded tail.',
+  alike:['rlha','feha','swha'],tags:['pole','tree','soar','hover','broad_short','belly_band','red_tail','dark_all']},
+ {k:'rlha',wp:'Rough-legged buzzard',aud:'Rough-legged Falcon',n:'Rough-legged hawk',g:'buteo',sz:'l',len:'18–24″',ws:'4½ ft',m:[11,12,1,2,3],
+  key:'Winter visitor from the Arctic. Square black patches at the wrists under the wing, a white tail with a broad dark band at the end, and often a dark belly.',
+  flight:'Hovers in place over fields more than any other big hawk. Long wings, small bill.',perch:'Often on the thinnest twig at the top of a tree or on a pole.',voice:'Mostly quiet in winter.',
+  note:'Dark-morph birds are all chocolate with silvery flight feathers.',alike:['rtha','feha','noha'],tags:['hover','pole','low','broad_short','dark_wrist','white_tail_band','belly_band','dark_all']},
+ {k:'feha',wp:'Ferruginous hawk',aud:'',n:'Ferruginous hawk',g:'buteo',sz:'l',len:'22–27″',ws:'4½ ft',m:[1,2,3,4,5,6,7,8,9,10,11,12],
+  key:'Largest, palest hawk of the plains. Very white below, rusty back and shoulders, rusty feathered legs that make a dark “V” under the tail. Nearly white tail.',
+  flight:'Long, pointed-looking wings; hovers and soars; often low.',perch:'Sits on the ground, on hay bales or prairie-dog mounds; also poles.',voice:'Harsh kree-ah.',
+  note:'Watches prairie-dog towns. Wide gape — the mouth line runs back under the eye.',alike:['rtha','rlha'],tags:['ground','pole','hover','soar','broad_short','white_under','pale_all','rusty']},
+ {k:'swha',wp:"Swainson's hawk",aud:'',n:'Swainson’s hawk',g:'buteo',sz:'l',len:'19–22″',ws:'4 ft',m:[4,5,6,7,8,9,10],
+  key:'Summer only — gone to Argentina by mid-October. Dark brown bib on the chest; underwing two-toned: white linings, dark flight feathers.',
+  flight:'Soars with wings in a slight V; rocks a little. Big flocks migrate in September.',perch:'Fence posts and the ground in freshly cut fields, catching grasshoppers.',voice:'Shrill, whistled kreeeer.',
+  alike:['rtha','tuvu'],tags:['soar','ground','pole','broad_short','long_v','belly_band']},
+ {k:'rsha',wp:'Red-shouldered hawk',aud:'Red-shouldered Hawk',n:'Red-shouldered hawk',g:'buteo',sz:'m',len:'17–24″',ws:'3½ ft',m:[1,2,3,4,5,6,7,8,9,10,11,12],
+  key:'Eastern Kansas woods and creeks only. Rusty-orange barred breast, black-and-white checkered wings, narrow white bands on a black tail.',
+  flight:'Pale crescent “windows” near the wingtips; flap-flap-glide like an accipiter.',perch:'In trees near water.',voice:'Loud, repeated kee-ah kee-ah — often noisy.',
+  alike:['coha','bwha'],tags:['tree','flapglide','broad_short','banded_tail','rusty','streaked']},
+ {k:'bwha',wp:'Broad-winged hawk',aud:'Broad-winged Hawk',n:'Broad-winged hawk',g:'buteo',sz:'m',len:'13–17″',ws:'3 ft',m:[4,5,9,10],
+  key:'Crow-sized buteo passing through in spring and September. Tail has one wide white band; underwing white with a dark border.',
+  flight:'Migrates in big swirling “kettles”.',perch:'Wooded edges.',voice:'Thin whistled pee-teeee.',alike:['rsha','coha'],tags:['soar','tree','broad_short','banded_tail']},
+ {k:'noha',wp:'Northern harrier',aud:'Marsh Hawk',n:'Northern harrier',g:'harrier',sz:'l',len:'18–24″',ws:'3½ ft',m:[1,2,3,4,5,6,7,8,9,10,11,12],
+  key:'The “marsh hawk” working low over CRP, stubble and marsh. Big white patch on the rump. Males pale gray (“gray ghost”) with black wingtips; females and young brown.',
+  flight:'Low, slow, tilting back and forth with wings in a V; drops into the grass.',perch:'On the ground or a low post.',voice:'Quiet away from nests.',
+  note:'Owl-like face disk. You’ll see it on almost every upland hunt.',alike:['rlha','seow'],tags:['low','long_v','white_rump','gray_back','ground','streaked']},
+ {k:'coha',wp:"Cooper's hawk",aud:"Cooper's Hawk",n:'Cooper’s hawk',g:'accip',sz:'m',len:'14–20″',ws:'2½ ft',m:[1,2,3,4,5,6,7,8,9,10,11,12],
+  key:'Crow-sized bird hawk. Adults: blue-gray back, rusty-barred chest, dark cap. Long, rounded, banded tail with a white tip.',
+  flight:'Flap-flap-glide; dashes through trees and farmyards after doves and quail.',perch:'Hidden inside trees; shelterbelts and towns.',voice:'Cak-cak-cak alarm.',
+  alike:['ssha','ngos','merl'],tags:['tree','flapglide','fast','round_long','banded_tail','gray_back','rusty','streaked']},
+ {k:'ssha',wp:'Sharp-shinned hawk',aud:'Sharp-shinned Hawk',n:'Sharp-shinned hawk',g:'accip',sz:'s',len:'9–13″',ws:'2 ft',m:[9,10,11,12,1,2,3,4,5],
+  key:'Jay- to dove-sized Cooper’s look-alike. Tiny head, square-tipped tail.',flight:'Quick snappy wingbeats then a glide.',perch:'In trees, at bird feeders.',voice:'High kik-kik-kik.',
+  alike:['coha','amke','merl'],tags:['tree','flapglide','fast','round_long','banded_tail','gray_back','rusty']},
+ {k:'ngos',wp:'American goshawk',aud:'Goshawk',n:'Northern goshawk',g:'accip',sz:'l',len:'21–26″',ws:'3½ ft',m:[11,12,1,2,3],
+  key:'Rare winter visitor; mountains in Colorado. Big gray accipiter with a bold white eyebrow and fine gray bars below.',flight:'Powerful and fast through timber.',perch:'Inside forest.',voice:'Loud kak-kak-kak.',
+  alike:['coha'],tags:['tree','fast','round_long','gray_back','banded_tail']},
+ {k:'amke',wp:'American kestrel',aud:'American Sparrow Hawk',n:'American kestrel',g:'falcon',sz:'s',len:'9–12″',ws:'2 ft',m:[1,2,3,4,5,6,7,8,9,10,11,12],
+  key:'Dove-sized falcon on roadside wires. Rusty back and tail, two black “mustache” stripes on the face; males have blue-gray wings.',
+  flight:'Hovers over ditches; buoyant flight.',perch:'Power lines and fence posts; bobs its tail.',voice:'Shrill klee-klee-klee.',
+  alike:['merl','ssha'],tags:['pole','hover','pointed','mustache','rusty','red_tail']},
+ {k:'merl',wp:'Merlin (bird)',aud:'Pigeon Hawk',n:'Merlin',g:'falcon',sz:'s',len:'9–12″',ws:'2 ft',m:[9,10,11,12,1,2,3,4],
+  key:'Small, dark, chunky falcon of winter. Heavy streaks below, dark banded tail, faint mustache.',flight:'Fast, direct and powerful — chases flocks of horned larks and blackbirds low over fields.',perch:'Tree tops and posts in the open.',voice:'Mostly quiet in winter.',
+  alike:['amke','prfa','ssha'],tags:['fast','pointed','streaked','banded_tail','mustache','pole']},
+ {k:'prfa',wp:'Prairie falcon',aud:'',n:'Prairie falcon',g:'falcon',sz:'m',len:'14–18″',ws:'3½ ft',m:[1,2,3,4,5,6,7,8,9,10,11,12],
+  key:'Sandy-brown falcon of the open plains. Thin mustache; black “armpits” where the wing joins the body underneath.',flight:'Very fast and low over grass; chases larks, quail and pheasants.',perch:'Power poles, cliffs, round bales.',voice:'Shrill kik-kik-kik.',
+  alike:['pefa','merl'],tags:['fast','low','pointed','mustache','dark_wrist','pale_all','pole']},
+ {k:'pefa',wp:'Peregrine falcon',aud:'Great-footed Hawk',n:'Peregrine falcon',g:'falcon',sz:'m',len:'14–19″',ws:'3½ ft',m:[3,4,5,9,10,11,12,1,2],
+  key:'Dark “helmet” and thick mustache, slate-gray back, barred below. Hunts ducks and shorebirds at reservoirs.',flight:'Fastest bird alive — steep stoops on ducks.',perch:'Tall structures, dead trees near water.',voice:'Harsh rehk-rehk.',
+  alike:['prfa','merl'],tags:['fast','water','pointed','mustache','gray_back','streaked']},
+ {k:'baea',wp:'Bald eagle',aud:'White-headed Eagle',n:'Bald eagle',g:'eagle',sz:'xl',len:'28–38″',ws:'6½–7½ ft',m:[10,11,12,1,2,3],
+  key:'Adults: white head and tail. Young birds (up to 5 years) are mottled brown and white, with white in the wingpits — easy to call a golden eagle.',flight:'Soars on flat, plank-like wings; big head sticks out as far as the tail.',perch:'Big cottonwoods along reservoirs and rivers.',voice:'Weak, chattering whistles.',
+  note:'Winters at Pueblo, John Martin and other reservoirs; follows the duck flocks.',alike:['goea','tuvu'],tags:['water','soar','tree','plank','white_head','white_tail_band','dark_all']},
+ {k:'goea',wp:'Golden eagle',aud:'Golden Eagle',n:'Golden eagle',g:'eagle',sz:'xl',len:'27–33″',ws:'6–7½ ft',m:[1,2,3,4,5,6,7,8,9,10,11,12],
+  key:'Dark brown all over with a golden nape. Young birds show white patches in the wings and a white tail with a dark band.',flight:'Soars with wings in a slight V; head smaller than a bald eagle’s.',perch:'Poles, cliffs, ridges in open country.',voice:'Rarely calls.',
+  alike:['baea','tuvu','rtha'],tags:['soar','pole','plank','dark_all','white_tail_band','long_v']},
+ {k:'tuvu',wp:'Turkey vulture',aud:'Turkey Buzzard',n:'Turkey vulture',g:'vulture',sz:'xl',len:'25–32″',ws:'6 ft',m:[3,4,5,6,7,8,9,10],
+  key:'Summer only. Blackish with silvery flight feathers (two-toned underwing), small red head.',flight:'Wings in a strong V; rocks and teeters, rarely flaps.',perch:'Dead trees, roosts in groups.',voice:'Hisses.',
+  alike:['goea','baea','swha'],tags:['soar','long_v','dark_all']},
+ {k:'blvu',wp:'Black vulture',aud:'Black Vulture',n:'Black vulture',g:'vulture',sz:'xl',len:'24–27″',ws:'5 ft',m:[1,2,3,4,5,6,7,8,9,10,11,12],
+  key:'Rare in far southeast Kansas only. Short tail, white patches at the wingtips, gray head.',flight:'Quick flaps then a glide.',perch:'With turkey vultures.',voice:'Hisses.',alike:['tuvu'],tags:['soar','dark_all']},
+ {k:'ospr',wp:'Osprey',aud:'Fish Hawk',n:'Osprey',g:'osprey',sz:'l',len:'21–23″',ws:'5½ ft',m:[4,5,9,10],
+  key:'White below with a dark stripe through the eye; long wings bent at the wrist like a gull, dark wrist patches.',flight:'Hovers over water and plunges feet-first for fish.',perch:'Snags and power poles by water.',voice:'Whistled cheep-cheep.',
+  alike:['baea'],tags:['water','hover','bent','white_under','dark_wrist']},
+ {k:'mike',wp:'Mississippi kite',aud:'Mississippi Kite',n:'Mississippi kite',g:'kite',sz:'m',len:'13–15″',ws:'3 ft',m:[5,6,7,8,9],
+  key:'Summer bird of towns and shelterbelts. Gray all over with a pale head and black tail.',flight:'Graceful, falcon-like; catches dragonflies in the air.',perch:'Tree tops in towns.',voice:'Thin phee-phew.',alike:['pefa','amke'],tags:['soar','pointed','gray_back','tree']},
+ {k:'ghow',wp:'Great horned owl',aud:'Great Horned Owl',n:'Great horned owl',g:'owl',sz:'l',len:'18–25″',ws:'4 ft',m:[1,2,3,4,5,6,7,8,9,10,11,12],
+  key:'Big owl with “ear” tufts, yellow eyes and a white throat. Barred brown.',flight:'Silent, heavy, low between trees at dusk.',perch:'Shelterbelts, barns, cottonwoods; flushes out of trees on hunts.',voice:'Deep hoo-h’HOO-hoo-hoo.',
+  alike:['seow'],tags:['night','tree','owlish','ear_tufts','streaked']},
+ {k:'seow',wp:'Short-eared owl',aud:'Short-eared Owl',n:'Short-eared owl',g:'owl',sz:'m',len:'13–17″',ws:'3½ ft',m:[10,11,12,1,2,3,4],
+  key:'Winter owl of grasslands and CRP — you may flush one from the grass. Buffy with a dark face disk, black wrist patches under the wing.',flight:'Floppy, moth-like flight low over fields at dawn and dusk, often with harriers.',perch:'On the ground or a low post.',voice:'Barking keee-ow.',
+  alike:['noha','baow'],tags:['low','ground','night','owlish','dark_wrist','streaked']},
+ {k:'baow',wp:'American barn owl',aud:'Barn Owl',n:'Barn owl',g:'owl',sz:'m',len:'13–16″',ws:'3½ ft',m:[1,2,3,4,5,6,7,8,9,10,11,12],
+  key:'Pale ghostly owl with a white heart-shaped face; golden-buff back, white below.',flight:'Long legs dangle; hunts at night over fields.',perch:'Barns, silos, old buildings.',voice:'Raspy scream.',alike:['seow','snow'],tags:['night','owlish','heart_face','white_under','pale_all']},
+ {k:'buow',wp:'Burrowing owl',aud:'Burrowing Owl',n:'Burrowing owl',g:'owl',sz:'s',len:'8–10″',ws:'2 ft',m:[4,5,6,7,8,9,10],
+  key:'Small, long-legged owl standing on prairie-dog mounds in summer. Bobs when nervous.',flight:'Low, short flights; hovers.',perch:'On the ground at burrows, fence posts.',voice:'Coo-coooo; rattling alarm.',alike:['amke'],tags:['ground','owlish','pole','hover']},
+ {k:'snow',wp:'Snowy owl',aud:'Snowy Owl',n:'Snowy owl',g:'owl',sz:'l',len:'20–28″',ws:'4½ ft',m:[12,1,2],
+  key:'Rare winter visitor. Big white owl with dark spots or bars, yellow eyes, no ear tufts.',flight:'Strong, low flight.',perch:'On the ground, hay bales, rooftops in open country.',voice:'Silent in winter.',alike:['baow'],tags:['ground','owlish','pale_all','white_under']},
+];
+const rp=k=>RP.find(d=>d.k===k);
+const RM=['','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const hereNowR=d=>d.m.includes(new Date().getMonth()+1);
+function rpSeason(d){if(d.m.length===12)return'All year';const s=[...d.m];return`${RM[s[0]]}–${RM[s[s.length-1]]}`}
+
+/* ---------- silhouettes (drawn, not copied) ---------- */
+function crPath(P,start){let d=start?`M${P[0][0].toFixed(1)},${P[0][1].toFixed(1)}`:`L${P[0][0].toFixed(1)},${P[0][1].toFixed(1)}`;
+  for(let i=0;i<P.length-1;i++){const p0=P[i-1]||P[i],p1=P[i],p2=P[i+1],p3=P[i+2]||p2;const c1=[p1[0]+(p2[0]-p0[0])/6,p1[1]+(p2[1]-p0[1])/6],c2=[p2[0]-(p3[0]-p1[0])/6,p2[1]-(p3[1]-p1[1])/6];
+    d+=` C${c1[0].toFixed(1)},${c1[1].toFixed(1)} ${c2[0].toFixed(1)},${c2[1].toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`}return d}
+function silhouetteSvg(g,size=120){const p=RG[g].sh;const cx=100,y0=34,s=p.span,ch=p.chord,sw=p.sweep,fw=p.fwd,bw=7;
+  const X=f=>cx+f*s;
+  // one wing (right), outline from shoulder along the leading edge, round the tip, back along the trailing edge
+  const lead=[[cx+bw,y0],[X(.25),y0-fw*.6],[X(.5),y0-fw],[X(.78),y0-fw*.4+sw*.45]];
+  let tip=[];
+  if(p.tip==='point')tip=[[X(1),y0+sw]];
+  else if(p.tip==='round')tip=[[X(.95),y0+sw*.85-1],[X(1),y0+sw+ch*.22],[X(.95),y0+sw+ch*.5]];
+  else{const n=5;for(let k=0;k<n;k++){const a=k/(n-1);const bx=X(.9-.05*a),by=y0+sw*.9+a*ch*.55;tip.push([bx,by-1.6],[bx+s*.1,by+.4],[bx,by+2.2])}}
+  const trail=p.tip==='point'?[[X(.72),y0+sw*.55+ch*.5],[X(.42),y0+ch*.98],[X(.2),y0+ch*1.02],[cx+bw,y0+ch*.85]]
+    :[[X(.82),y0+sw*.6+ch*.68],[X(.58),y0+ch*.98+sw*.2],[X(.32),y0+ch*1.06],[cx+bw,y0+ch*.88]];
+  const R=[...lead,...tip,...trail];const M=q=>[2*cx-q[0],q[1]];
+  const tb=y0+ch*.8,te=tb+p.tl,tw=p.tw;
+  const tail=p.tail==='fan'?[[cx+tw*.5,tb],[cx+tw,te-tw*.35],[cx+tw*.55,te-1],[cx,te+1.5],[2*cx-(cx+tw*.55),te-1],[2*cx-(cx+tw),te-tw*.35],[2*cx-(cx+tw*.5),tb]]
+    :p.tail==='notch'?[[cx+tw*.5,tb],[cx+tw*.8,te],[cx,te-4],[cx-tw*.8,te],[cx-tw*.5,tb]]
+    :[[cx+tw*.5,tb],[cx+tw*.72,te-2],[cx+tw*.5,te],[cx,te+(p.tail==='long'?1:0)],[cx-tw*.5,te],[cx-tw*.72,te-2],[cx-tw*.5,tb]];
+  const lineSeg=pts=>pts.map(q=>`L${q[0].toFixed(1)},${q[1].toFixed(1)}`).join(' ');
+  const wingR=crPath(lead,true)+' '+lineSeg(tip)+' '+crPath(trail,false);
+  const L=R.slice().reverse().map(M);const leadL=lead.slice().reverse().map(M),tipL=tip.slice().reverse().map(M),trailL=trail.slice().reverse().map(M);
+  const d=wingR+' '+lineSeg(tail)+' '+crPath(trailL,false)+' '+lineSeg(tipL)+' '+crPath(leadL,false)+' Z';
+  const hr=p.head;const body=`<ellipse cx="${cx}" cy="${y0-hr*.55}" rx="${hr}" ry="${hr*1.05}"/><ellipse cx="${cx}" cy="${y0+ch*.42}" rx="${bw+1.5}" ry="${ch*.62}"/>`;
+  const H={flat:'M62,128 L100,126 L138,128',V:'M62,116 L100,129 L138,116',mod:'M62,124 L86,128 L100,129 L114,128 L138,124',bow:'M62,126 Q100,118 138,126',gull:'M60,130 L80,120 L100,128 L120,120 L140,130'}[RG[g].hd]||'';
+  return`<svg viewBox="0 0 200 136" width="${size}" height="${Math.round(size*.68)}" class="rsil" aria-hidden="true"><g fill="currentColor"><path d="${d}"/>${body}</g><path d="${H}" stroke="currentColor" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".6"/><circle cx="100" cy="128" r="3.5" fill="currentColor" opacity=".6"/></svg>`}
+
+/* ---------- list page ---------- */
+function vRaptors(){if(!RPM&&!ui.rpmTried){ui.rpmTried=1;rpMeta().then(m=>{if(m&&route().v==='raptors')render()})}const f=ui.rpF||'now';const q=(ui.rpQ||'').toLowerCase();
+  const list=RP.filter(d=>(f==='all'||(f==='now'?hereNowR(d):d.g===f||(f==='hawk'&&(d.g==='buteo'||d.g==='accip'||d.g==='harrier'))))&&(!q||(d.n+' '+d.key+' '+d.flight+' '+d.perch).toLowerCase().includes(q)));
+  return`<div class="wrap">${pageHead('Raptors of Kansas & Colorado','Raptor ID','Hawks, eagles, falcons and owls — works offline',{home:true})}
+  <button class="btn pri full" data-a="rapid" style="min-height:54px;font-size:17px;margin-bottom:10px">🔎 Help me ID a raptor</button>
+  <div class="scroll-x" style="margin-bottom:8px">${[['now','Here this month'],['hawk','Hawks'],['falcon','Falcons'],['eagle','Eagles'],['owl','Owls'],['all','All']].map(([k,l])=>`<button class="chip ${f===k?'on':''}" data-a="rpf" data-k="${k}" style="flex:none">${l}</button>`).join('')}</div>
+  <input type="search" id="rpQ" placeholder="Search: white rump, hovers, pole…" value="${esc(ui.rpQ||'')}" style="margin-bottom:10px">
+  ${RPM?'':`<div class="card" style="border-color:var(--ac)"><b>📷 Add field photos & paintings</b><div class="sm mu" style="margin:4px 0 8px">One-time download of photos (and classic Audubon paintings where available) from Wikipedia and Wikimedia Commons — about 6 MB, then works with no signal. Each is credited to its photographer.</div><button class="btn pri full" data-a="rppics">📥 Download raptor photos</button></div>`}
+  ${list.map(d=>`<button class="ocomp" data-a="rpopen" data-k="${d.k}"><span class="rthumb">${rpThumb(d,64)}</span><span style="flex:1;min-width:0"><b>${esc(d.n)}</b>${hereNowR(d)?'':' <span class="pill" style="font-size:10px">not here now</span>'}<br><span class="xs mu">${esc(d.len)} · ${esc(rpSeason(d))} · ${esc(d.key.split('.')[0])}.</span></span><span class="mu">›</span></button>`).join('')||'<div class="sm mu">No match.</div>'}
+  <h2>Shapes</h2><div class="rgrid">${Object.entries(RG).map(([k,g])=>`<div class="card" style="padding:8px;text-align:center">${silhouetteSvg(k,110)}<b class="sm">${esc(g.l)}</b><div class="xs mu">${esc(g.d)}</div></div>`).join('')}</div>
+  ${RPM?`<div class="sm mu" style="margin:12px 2px">📷 Photos and paintings from Wikipedia / Wikimedia Commons, credited under each picture. <button class="btn sm" data-a="rppics">↻ Re-download</button></div>`:''}
+  <div class="xs mu" style="margin:14px 2px">The line under each shape shows how the wings are held, seen head-on. All hawks, eagles, falcons and owls are protected by federal law. Descriptions and drawings are Field Log’s own.</div></div>`}
+function openRaptor(k){const d=rp(k);if(!d)return;const g=RG[d.g];
+  const ov=fullOverlay(`<div class="fohead"><button class="btn sm" id="rpBack" data-back="1">‹ Back</button><div style="flex:1;text-align:center;min-width:0"><b>${esc(d.n)}</b><div class="xs mu">${esc(d.len)} · wingspan ${esc(d.ws)}</div></div><span style="width:60px"></span></div>
+    <div class="foscroll" style="padding:12px">${rpGallery(d)}
+      <div class="row" style="gap:6px;flex-wrap:wrap;margin:6px 0"><span class="pill">${hereNowR(d)?'✓ Here this month':'Not usually here now'}</span><span class="pill">${esc(rpSeason(d))}</span></div>
+      <div class="card"><div class="dkrow"><b>Look for</b><span>${esc(d.key)}</span></div><div class="dkrow"><b>Flight</b><span>${esc(d.flight)}</span></div><div class="dkrow"><b>Perched</b><span>${esc(d.perch)}</span></div>${d.voice?`<div class="dkrow"><b>Voice</b><span>${esc(d.voice)}</span></div>`:''}${d.note?`<div class="dkrow"><b>Note</b><span>${esc(d.note)}</span></div>`:''}</div>
+      <div class="card row" style="gap:10px;align-items:center;padding:8px 10px"><span style="flex:none;color:var(--tx)">${silhouetteSvg(d.g,110)}</span><span class="sm"><b>Shape: ${esc(g.l)}</b><br><span class="mu">${esc(g.d)}</span></span></div>
+      ${d.alike.length?`<div class="sm" style="margin:8px 2px">Don’t confuse with: ${d.alike.filter(rp).map(a=>`<button class="chip" data-rpgo="${a}">${esc(rp(a).n)}</button>`).join(' ')}</div>`:''}</div>`);
+  ov.querySelector('#rpBack').onclick=()=>ov.close();ov.querySelectorAll('[data-rz]').forEach(im=>im.onclick=()=>{if(im.src)zoomImg(im.src,d.n)});ov.querySelectorAll('[data-rpgo]').forEach(b=>b.onclick=()=>{ov.close();openRaptor(b.dataset.rpgo)})}
+
+/* ---------- ID helper ---------- */
+const RQ=[
+ ['sz','How big?',[['s','Dove / kestrel size'],['m','About crow size'],['l','Bigger than a crow'],['xl','Huge — eagle or vulture']]],
+ ['do','What was it doing?',[['pole','Sitting on a pole, post or wire'],['tree','In a tree'],['ground','On the ground'],['hover','Hovering in one spot'],['soar','Soaring in circles'],['low','Low over the grass, tilting'],['fast','Fast, direct chase'],['flapglide','Flap-flap-glide'],['water','Over water'],['night','Dawn / dusk / night']]],
+ ['sh','Shape in flight',[['broad_short','Broad wings, short fanned tail'],['round_long','Short round wings, long tail'],['pointed','Pointed wings'],['long_v','Long wings held in a V'],['plank','Huge flat “plank” wings'],['bent','Wings bent like an M'],['owlish','Big round head, no neck']]],
+ ['mk','Markings',[['belly_band','Dark band across the belly'],['white_under','Plain white underneath'],['dark_all','Dark all over'],['pale_all','Very pale'],['dark_wrist','Dark patches at the wrists / armpits'],['streaked','Streaked or barred chest'],['rusty','Rusty / orange color']]],
+ ['tl','Tail, head & back',[['red_tail','Red / rusty tail'],['white_rump','White patch on the rump'],['white_tail_band','White tail with a dark band'],['banded_tail','Banded tail'],['white_head','White head'],['gray_back','Gray back'],['mustache','Dark “mustache” on the face'],['ear_tufts','Ear tufts'],['heart_face','White heart-shaped face']]],
+];
+function openRaptorHelper(){const sel={};if(!RPM)rpMeta();
+  const ov=fullOverlay(`<div class="fohead"><button class="btn sm" id="rhBack" data-back="1">‹ Back</button><div style="flex:1;text-align:center"><b>🦅 Raptor ID</b><div class="xs mu">Tap what you saw — skip what you didn't</div></div><button class="btn sm" id="rhClr">Clear</button></div>
+    <div class="foscroll" style="padding:12px 12px 90px" id="rhSc"><div id="rhRes"></div>${RQ.map(([k,l,o])=>`<div class="fstep" style="margin-top:12px">${l}</div><div class="chips">${o.map(([v,t])=>`<button class="chip" data-rq="${k}" data-v="${v}">${esc(t)}</button>`).join('')}</div>`).join('')}
+    <a href="#raptors" class="btn full" id="rhAll" style="text-decoration:none;margin-top:16px">📖 All raptors & shapes</a></div>
+    <button id="rhFoot" class="btn pri" style="position:absolute;left:12px;right:12px;bottom:14px;min-height:52px;display:none;box-shadow:0 4px 16px #0008"></button>`);
+  const Q=q=>ov.querySelector(q);Q('#rhBack').onclick=()=>ov.close();Q('#rhAll').onclick=()=>{ov.close()};
+  const SZ=['s','m','l','xl'];
+  const score=d=>{let s=0,why=[];Object.entries(sel).forEach(([k,vs])=>vs.forEach(v=>{if(k==='sz'){const dd=Math.abs(SZ.indexOf(d.sz)-SZ.indexOf(v));s+=dd===0?2:dd===1?-0.5:-4}else if(d.tags.includes(v)){s+=3;why.push(RQ.find(q=>q[0]===k)[2].find(o=>o[0]===v)[1])}}));if(hereNowR(d))s+=1;else s-=2;return{s,why}};
+  const draw=()=>{ov.querySelectorAll('[data-rq]').forEach(b=>b.classList.toggle('on',(sel[b.dataset.rq]||[]).includes(b.dataset.v)));const ft=Q('#rhFoot');ft.style.display='none';
+    if(!Object.values(sel).some(v=>v.length)){Q('#rhRes').innerHTML='<div class="card sm mu" style="text-align:center">Pick a few clues below and the likely birds show up here.</div>';return}
+    const r=RP.map(d=>Object.assign({d},score(d))).filter(x=>x.s>0).sort((a,b)=>b.s-a.s).slice(0,5);
+    Q('#rhRes').innerHTML=`<div class="fstep">Most likely</div>`+(r.length?r.map((x,i)=>`<button class="ocomp" data-rpr="${x.d.k}"><span class="rthumb">${rpThumb(x.d,60)}</span><span style="flex:1;min-width:0"><b>${i===0?'⭐ ':''}${esc(x.d.n)}</b>${hereNowR(x.d)?'':' <span class="pill" style="font-size:10px">not here now</span>'}<br><span class="xs mu">${esc(x.why.join(' · ')||x.d.key.split('.')[0])}</span></span><span class="mu">›</span></button>`).join(''):'<div class="card sm mu">No good match — try fewer clues.</div>');
+    if(r.length){ft.style.display='block';ft.textContent=`⭐ ${r[0].d.n}${r.length>1?` · +${r.length-1} more`:''} — see ›`}
+    Q('#rhRes').querySelectorAll('[data-rpr]').forEach(b=>b.onclick=()=>openRaptor(b.dataset.rpr))};
+  ov.querySelectorAll('[data-rq]').forEach(b=>b.onclick=()=>{const k=b.dataset.rq,v=b.dataset.v;let a=sel[k]||[];a=a.includes(v)?a.filter(x=>x!==v):k==='sz'?[v]:[...a,v];sel[k]=a;draw()});
+  Q('#rhFoot').onclick=()=>Q('#rhSc').scrollTo({top:0,behavior:'smooth'});
+  Q('#rhClr').onclick=()=>{Object.keys(sel).forEach(k=>delete sel[k]);draw()};draw()}
+
+/* ---------- photos & paintings: downloaded once from Wikipedia / Wikimedia Commons (free licenses, credited) ---------- */
+let RPM=null;// {k:[{id,cap,by,lic,src,draw}]}
+async function rpMeta(){if(RPM)return RPM;try{const b=await PDB.get('rp_meta');if(b){RPM=JSON.parse(typeof b==='string'?b:await b.text());return RPM}}catch(e){}return null}
+const WAPI='https://en.wikipedia.org/w/api.php',CAPI='https://commons.wikimedia.org/w/api.php';
+const qs=o=>Object.entries(Object.assign({format:'json',formatversion:2,origin:'*'},o)).map(([k,v])=>k+'='+encodeURIComponent(v)).join('&');
+async function jget(base,o){const r=await fetch(base+'?'+qs(o));if(!r.ok)throw new Error('Wikipedia said '+r.status);return r.json()}
+const stripH=h=>{const d=document.createElement('div');d.innerHTML=String(h||'');return(d.textContent||'').replace(/\s+/g,' ').trim()};
+const FREE=l=>/public domain|^pd|cc[ -]?by|cc0|gfdl|attribution|share ?alike/i.test(l||'')&&!/fair use|non-?free/i.test(l||'');
+const SKIP=/map|range|distribution|egg|skull|skeleton|stamp|logo|icon|\.svg|audio|sound|spectrogram|cladogram|phylogen|coin|banknote|flag|seal|emblem|tattoo|sculpture/i;
+function rpScore(f,lead){const t=(f.title+' '+f.desc).toLowerCase();let s=lead?100:0;if(/flight|flying|soaring|in flight|hover|glid/.test(t))s+=30;if(/juvenile|immature|young/.test(t))s+=18;if(/female|male|morph|adult|perched/.test(t))s+=8;
+  if(/audubon|fuertes|plate|illustration|painting|lithograph/.test(t))s+=22;if(/captive|zoo|falconry|rehab/.test(t))s-=12;if(/nest|chick|egg|feather|pellet|talon|head ?shot/.test(t))s-=15;return s}
+async function rpInfo(api,titles){if(!titles.length)return[];const j=await jget(api,{action:'query',titles:titles.join('|'),prop:'imageinfo',iiprop:'url|extmetadata|size|mime',iiurlwidth:500,iiextmetadatafilter:'Artist|LicenseShortName|ImageDescription|ObjectName'});
+  return(j.query&&j.query.pages||[]).map(p=>{const ii=p.imageinfo&&p.imageinfo[0];if(!ii)return null;const m=ii.extmetadata||{};const v=x=>m[x]&&m[x].value;
+    return{title:p.title,src:ii.thumburl||ii.url,w:ii.width,mime:ii.mime,page:ii.descriptionurl,by:stripH(v('Artist')).slice(0,80),lic:stripH(v('LicenseShortName')),desc:stripH(v('ImageDescription')).slice(0,160),name:stripH(v('ObjectName'))}}).filter(Boolean)}
+async function rpFetchSpecies(d){const j=await jget(WAPI,{action:'query',titles:d.wp,redirects:1,prop:'pageimages|images',piprop:'name',pilicense:'free',imlimit:80});
+  const pg=j.query&&j.query.pages&&j.query.pages[0];if(!pg)return[];const lead=pg.pageimage?'File:'+pg.pageimage:null;
+  let names=(pg.images||[]).map(x=>x.title).filter(t=>/\.(jpe?g|png)$/i.test(t)&&!SKIP.test(t));if(lead&&!names.includes(lead))names.unshift(lead);names=names.slice(0,40);
+  let info=[];for(let i=0;i<names.length;i+=20)info.push(...await rpInfo(WAPI,names.slice(i,i+20)));
+  info=info.filter(f=>FREE(f.lic)&&/jpe?g|png/.test(f.mime||'')&&(f.w||0)>=300&&!SKIP.test(f.desc));
+  info.forEach(f=>f.sc=rpScore(f,f.title===lead));info.sort((a,b)=>b.sc-a.sc);
+  const pick=info.slice(0,5);
+  if(d.aud&&!pick.some(f=>/audubon/i.test(f.title+f.desc+f.by))){try{const c=await jget(CAPI,{action:'query',generator:'search',gsrsearch:`Audubon "${d.aud}"`,gsrnamespace:6,gsrlimit:8,prop:'imageinfo',iiprop:'url|extmetadata|size|mime',iiurlwidth:500,iiextmetadatafilter:'Artist|LicenseShortName|ImageDescription|ObjectName'});
+      const hit=(c.query&&c.query.pages||[]).map(p=>{const ii=p.imageinfo&&p.imageinfo[0];if(!ii)return null;const m=ii.extmetadata||{};const v=x=>m[x]&&m[x].value;return{title:p.title,src:ii.thumburl||ii.url,w:ii.width,mime:ii.mime,page:ii.descriptionurl,by:stripH(v('Artist')).slice(0,80),lic:stripH(v('LicenseShortName')),desc:stripH(v('ImageDescription')).slice(0,160),idx:p.index||0}}).filter(Boolean).sort((a,b)=>a.idx-b.idx)
+        .find(f=>/audubon/i.test(f.title+' '+f.by+' '+f.desc)&&FREE(f.lic)&&/jpe?g|png|tiff/.test(f.mime||'')&&!/map|stamp/i.test(f.title));
+      if(hit)pick.push(Object.assign(hit,{draw:1}))}catch(e){}}
+  pick.forEach(f=>{if(/audubon|fuertes|plate|illustration|painting|lithograph/i.test(f.title+' '+f.desc+' '+f.by))f.draw=1});
+  return pick}
+async function downloadRaptorPics(){if(!navigator.onLine){toast('Needs signal — try again when you have service',[],3500);return}
+  const meta={};let ok=0,imgs=0;const old=await rpMeta();
+  for(let n=0;n<RP.length;n++){const d=RP[n];toast(`Downloading raptor photos… ${n+1} of ${RP.length} (${d.n})`,[],60000);
+    try{const pick=await rpFetchSpecies(d);const out=[];
+      for(let i=0;i<pick.length;i++){const f=pick[i];const id=`rpimg_${d.k}_${i}`;
+        try{const r=await fetch(f.src);if(!r.ok)throw 0;const b=await r.blob();if(!b.size||!/image/.test(b.type||'image'))throw 0;await PDB.put(id,b);out.push({id,cap:(f.desc||f.name||f.title.replace(/^File:|\.\w+$/g,'').replace(/_/g,' ')).slice(0,140),by:f.by,lic:f.lic,page:f.page,draw:f.draw?1:0});imgs++}catch(e){}}
+      if(out.length){meta[d.k]=out;ok++}else if(old&&old[d.k])meta[d.k]=old[d.k]}catch(e){if(old&&old[d.k])meta[d.k]=old[d.k]}}
+  RPM=meta;await PDB.put('rp_meta',new Blob([JSON.stringify(meta)],{type:'application/json'}));S.settings.rpPics={n:imgs,sp:ok,at:Date.now()};save();
+  toast(ok?`✓ ${imgs} photos & paintings saved for ${ok} raptors — they work offline now`:'Could not reach Wikipedia — try again with better signal',[],5000);if(route().v==='raptors')render()}
+function rpThumb(d,size=64){const m=RPM&&RPM[d.k];const f=m&&(m.find(x=>!x.draw)||m[0]);return f?`<img data-ph="${f.id}" alt="" style="width:${size}px;height:${size}px;object-fit:cover;border-radius:10px;background:#222">`:silhouetteSvg(d.g,size)}
+function rpGallery(d){const m=RPM&&RPM[d.k];if(!m||!m.length)return`<div class="card sm mu" style="text-align:center">No photos on this phone yet. <button class="btn sm pri" data-a="rppics" style="margin-top:6px">📥 Download raptor photos</button></div>`;
+  return`<div class="rgal">${m.map(f=>`<figure><img data-ph="${f.id}" alt="${esc(d.n)}" data-rz="${f.id}"><figcaption>${f.draw?'<b>🎨 Painting</b> · ':''}${esc(f.cap)}<span>${esc(f.by||'Unknown')} · ${esc(f.lic||'')}${f.page?` · <a href="${esc(f.page)}" target="_blank" rel="noopener">source</a>`:''}</span></figcaption></figure>`).join('')}</div>`}
+
 
 /* ================= actions ================= */
 const ACT={
@@ -3747,8 +4083,9 @@ const ACT={
   gohunt:d=>{const t=trip(route().id);const h=t.fields.find(f=>f.id===d.id);if(!h)return;t.curDay=dayOf(h.start);save();ui.lv=ui.lv||{};ui.lv[t.id]='day';ui.openHunts[h.id]=true;refreshTrip(t);setTimeout(()=>{const el=document.getElementById('hunt_'+h.id);if(el)el.scrollIntoView({block:'start',behavior:'smooth'})},50)},
   tripedit:d=>openTripEditor(d.id),
   goback:()=>goBack(),
-  dkhelp:()=>openDuckHelper(),dkquiz:()=>openDuckQuiz(),dkopen:d=>openDuck(d.k),dkpages:d=>openDuckPages(d.p.split(','),d.t),
+  dkhelp:()=>openDuckHelper(),dkid:()=>openDuckHelper(),limov:()=>openLimitsOverlay(),dkquiz:()=>openDuckQuiz(),dkopen:d=>openDuck(d.k),dkpages:d=>openDuckPages(d.p.split(','),d.t),
   dkf:d=>{ui.dkF=d.k;render()},
+  rapid:()=>openRaptorHelper(),rppics:()=>downloadRaptorPics(),rpopen:d=>openRaptor(d.k),rpf:d=>{ui.rpF=d.k;render()},
   fspotnew:()=>openFishSpotEditor(trip(route().id),null),fspotedit:d=>openFishSpotEditor(trip(route().id),d.id),
   fspotend:d=>{const t=trip(route().id);const h=t.fields.find(f=>f.id===d.id);if(h){h.end=evTime(t);save();render()}},
   fspotback:d=>{const t=trip(route().id);const h=t.fields.find(f=>f.id===d.id);if(!h)return;setField(t,h.name);const nh=t.fields[t.fields.length-1];nh.info=Object.assign({},h.info||{});ui.focusHunt=ui.focusHunt||{};delete ui.focusHunt[t.id];fishSyncSpot(t);save();render()},
@@ -3840,6 +4177,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(!a
 function setPath(o,p,v){const k=p.split('.');let x=o;for(let i=0;i<k.length-1;i++)x=x[k[i]]=x[k[i]]||{};x[k[k.length-1]]=v}
 function onBind(e){
   const el=e.target;
+  if(el.id==='rpQ'){if(e.type!=='input')return;ui.rpQ=el.value;const y=window.scrollY;render();const q=$('#rpQ');if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}window.scrollTo(0,y);return}
   if(el.id==='dkQ'){if(e.type!=='input')return;ui.dkQ=el.value;const y=window.scrollY;render();const q=$('#dkQ');if(q){q.focus();q.setSelectionRange(q.value.length,q.value.length)}window.scrollTo(0,y);return}
   if(el.id==='limShow'){S.settings.showDuckLimits=el.checked;save();return}
   if(el.id==='sunDay'&&e.type==='change'){ui.sunDay=el.value||null;render();return}
