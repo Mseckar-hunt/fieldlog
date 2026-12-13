@@ -675,7 +675,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
 	}
 </style>
 <style>
-:root{--bg:#11150f;--card:#1a2117;--card2:#232c1f;--line:#313d2a;--tx:#eceedf;--mu:#9ba48b;--ac:#ff6b1a;--gr:#86b84f;--bl:#5aa9e6;--rd:#e5534b;--yl:#e8c547;--r:14px;
+:root{--bg:#11150f;--card:#1c2418;--card2:#2a3524;--line:#46573b;--tx:#f2f4e8;--mu:#b4bca4;--ac:#ff6b1a;--gr:#86b84f;--bl:#5aa9e6;--rd:#e5534b;--yl:#e8c547;--r:14px;
   --st:env(safe-area-inset-top);--sb:env(safe-area-inset-bottom)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
@@ -952,9 +952,50 @@ table.t td.n{text-align:right;font-variant-numeric:tabular-nums}
 .gps{font-size:12px;color:var(--mu);display:inline-flex;align-items:center;gap:5px}
 .gps i{width:8px;height:8px;border-radius:50%;background:#666;display:inline-block}
 .gps.ok i{background:var(--gr)} .gps.off i{background:var(--rd)}
+
+/* ===== Bright (daylight) theme — default ===== */
+html.light{--bg:#efebe0;--card:#ffffff;--card2:#e6e0cf;--line:#9d9580;--tx:#14160f;--mu:#474b3e;--ac:#cf4d07;--gr:#2b7a1c;--bl:#1a62c0;--rd:#c0241b;--yl:#8f6600}
+html.light input,html.light select,html.light textarea,html.light .sentence,html.light .thumbs img,html.light .ph-add,html.light .bar .tr{background:#fff;border-color:#8f876f}
+html.light .btn,html.light .chip,html.light .icon-btn,html.light .opts button,html.light .tool,html.light .seg,html.light .tabs{border-width:1.5px;box-shadow:0 1px 3px rgba(0,0,0,.14)}
+html.light .btn{background:#fff}html.light .btn.pri{background:var(--ac);border-color:var(--ac)}html.light .btn.dan{background:#fff}
+html.light .btn.pri,html.light .chip.on,html.light .opts button.on,html.light .opts button:active,html.light .tool.on,html.light .abar button.pri,html.light .mctl button.on,html.light nav a.on,html.light .opts button .cn{color:#fff}
+html.light .btn.dan{border-color:#c0241b;color:#b0221a;background:#fff}
+html.light nav{background:#fff;box-shadow:0 -4px 16px rgba(0,0,0,.18)}html.light nav a{color:#24271d}
+html.light .phead,html.light .maphead,html.light .seasong>summary,html.light .fohead,html.light .fohint,html.light .fofoot{background:#fff}
+html.light .fullov,html.light .foscroll{background:var(--bg)}
+html.light #clockbar{background:#fff;box-shadow:0 calc(-1 * var(--st)) 0 #fff}
+html.light #sheet,html.light .sheet-acts{background:var(--bg)}html.light #sheet .grab{background:#9d9580}
+html.light .abar{background:rgba(255,255,255,.97);box-shadow:0 -3px 12px rgba(0,0,0,.12)}
+html.light .drawbar,html.light .mctl button,html.light .mtop .chip{background:rgba(255,255,255,.96)}
+html.light .active-banner{background:linear-gradient(135deg,#ffe1cb,#fff3e8);border-color:#d98a55}
+html.light .pill.live{background:#ffe1cb;border-color:#d98a55;color:#8a3200}
+html.light .nudge{background:#fff4cf;border-color:#c9a53a;color:#4d3b00}
+html.light .suggest{background:#e2f4e5;border-color:#4f9e5f;color:#14461f}
+html.light .flushbtn{background:#fff0e4;color:#a33c00}
+html.light .menubig{background:#fff3ea}html.light .menubig.f{background:#eaf2ff}html.light .menubig.sel{outline-color:#000}
+html.light .tb:active{background:#d9d2bf}html.light .frow.hl{background:#ffeac2}html.light .hunt.now{border-color:#2b7a1c}
+html.light .leaflet-popup-content-wrapper,html.light .leaflet-popup-tip{background:#fff}
+html.light .sw i{background:#bdb5a0}html.light .dogstrip{background:rgba(43,122,28,.1);border-color:rgba(43,122,28,.5)}
+html.light .journal{background:#fff8e6;border-color:#d8b867}html.light .suncard{background:linear-gradient(135deg,#fff1d6,#fff8ee)}
+html.light #toast .in{background:#14160f;color:#fff}html.light #toast .in button{background:#fff;color:#14160f}
+html.light .pk{color:#b84305}html.light h2{color:#3c4034}
+html.light .ducktools button,html.light .setupline,html.light .ocomp,html.light .mtile,html.light .daybar .day,html.light .fieldbar{box-shadow:0 1px 3px rgba(0,0,0,.12);border-width:1.5px}
+/* parcel tiles (upland) */
+.ptile{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px;margin-bottom:10px;border-radius:16px;background:var(--card);border:2px solid var(--line);color:var(--tx);box-shadow:0 2px 6px rgba(0,0,0,.12)}
+.ptile.now{border-color:var(--gr);border-width:3px}.ptile.done{opacity:.95}
+.pnum{flex:none;width:46px;height:46px;border-radius:12px;background:var(--card2);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:22px;line-height:1}.pnum i{font-style:normal;font-size:9px;letter-spacing:.5px;color:var(--mu);margin-bottom:2px}
+.ptile.now .pnum{background:var(--gr);color:#fff}.ptile.now .pnum i{color:#fff}
+.pmain{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.pmain b{font-size:18px;line-height:1.2}
+.pstat{font-size:11.5px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--mu)}.ptile.now .pstat{color:var(--gr)}
+.ptile img.pth{width:58px;height:58px;border-radius:10px;object-fit:cover;flex:none;border:1px solid var(--line)}
+.pchev{font-size:26px;color:var(--mu);flex:none}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.pgrid .btn{min-height:58px;flex-direction:column;gap:2px;font-size:15px;padding:6px 8px;text-align:center;line-height:1.15}.pgrid .btn b{font-size:22px;font-weight:400}
+.pgrid .wide{grid-column:1/-1}
 </style>
 </head>
 <body>
+<script>try{var _s=JSON.parse(localStorage.getItem('fieldlog.v1')||'{}');if(!(_s.settings&&_s.settings.theme==='dark')){document.documentElement.classList.add('light');var _m=document.querySelector('meta[name=theme-color]');if(_m)_m.content='#ffffff'}}catch(e){document.documentElement.classList.add('light')}</script>
 <div id="clockbar"></div>
 <div id="view"></div>
 <nav id="nav">
@@ -1289,7 +1330,7 @@ function timelineHtml(t){
   return`<div class="tl">${items.map(it=>it.f?`<div style="padding:7px 0;border-bottom:1px solid #1d241a"><span class="tm">${fmtT(it.t)}</span><span class="dot field"></span><b>${esc(it.f.name)}</b>${it.f.dogs&&it.f.dogs.length?' <span class="sm">🐕 '+esc(it.f.dogs.join(', '))+'</span>':''} <span class="mu sm">${it.f.end?'('+fmtT(it.f.start)+'–'+fmtT(it.f.end)+')':'(current)'}</span></div>`
     :entryRow(t,it.e)).join('')}</div>`;
 }
-function updateLog(t){if(route().id===t.id&&ui.tab==='info'){const tb=$('#tabbody');if(tb){const y=window.scrollY;tb.innerHTML=vInfo(t);window.scrollTo(0,y)}return}if(route().id!==t.id||ui.tab!=='log')return;const tb=$('#tabbody');if(tb){const y=window.scrollY;tb.innerHTML=vLog(t);startFlow(t);window.scrollTo(0,y)}}
+function updateLog(t){refreshParcelPage();if(route().id===t.id&&ui.tab==='info'){const tb=$('#tabbody');if(tb){const y=window.scrollY;tb.innerHTML=vInfo(t);window.scrollTo(0,y)}return}if(route().id!==t.id||ui.tab!=='log')return;const tb=$('#tabbody');if(tb){const y=window.scrollY;tb.innerHTML=vLog(t);startFlow(t);window.scrollTo(0,y)}}
 
 function inputFor(t,path,label,kind,opts,val){
   const id='b_'+path.replace(/\W/g,'_');
@@ -1727,7 +1768,7 @@ function openFieldPicker(t){
   const go2=()=>{const v=$('#fNew').value.trim();if(v){if(dsel){const dv=$('#dogNew').value.trim();if(dv)dsel.add(dv)}setField(t,v);closeSheet();refreshTrip(t)}};
   $('#fGo').onclick=go2;$('#fNew').onkeydown=e=>{if(e.key==='Enter')go2()};
 }
-function refreshTrip(t){if(route().id===t.id){if(ui.tab==='log')updateLog(t);else render()}}
+function refreshTrip(t){refreshParcelPage();if(route().id===t.id){if(ui.tab==='log')updateLog(t);else render()}}
 function openHuntPicker(past){
   openSheet(`<h3>${past?'Past hunt — what kind?':'What are you hunting?'}</h3><div class="typegrid">${Object.entries(TYPES).filter(([k,v])=>v.g==='hunt').map(([k,v])=>`<button data-a="starttype" data-k="${k}" data-past="${past?1:''}"><b>${v.i}</b>${v.l}</button>`).join('')}</div>`);
 }
@@ -1872,13 +1913,17 @@ function myDogsHtml(){const ds=allDogs();return(ds.length?ds.map(d=>`<div class=
 document.addEventListener('change',async e=>{const d=e.target.dataset&&e.target.dataset.dogph;if(!d)return;const f=[...e.target.files];if(!f.length)return;const ids=await addPhotoFiles(f);if(!ids.length)return;S.settings.dogPh=S.settings.dogPh||{};if(S.settings.dogPh[d])delPhotos([S.settings.dogPh[d]]);S.settings.dogPh[d]=ids[0];save();const c=$('#dogsCard');if(c)c.innerHTML=myDogsHtml();toast(`📷 Photo saved for ${d}`,[],1800)});
 /* ---------- stats ---------- */
 function vStats(){
-  const yrs=[...new Set(S.trips.map(t=>t.date.slice(0,4)))].sort().reverse();
-  let trips=S.trips;if(ui.stYr!=='all')trips=trips.filter(t=>t.date.startsWith(ui.stYr));if(ui.stType!=='all')trips=trips.filter(t=>t.type===ui.stType);
+  const isH=t=>TYPES[t.type].g==='hunt';const periodOf=t=>isH(t)?'S'+seasonOf(t.date):'Y'+t.date.slice(0,4);
+  const tyH=ui.stType==='all'?null:TYPES[ui.stType].g==='hunt';
+  const pool=S.trips.filter(t=>ui.stType==='all'||t.type===ui.stType);
+  const seasons=[...new Set(pool.filter(isH).map(t=>seasonOf(t.date)))].sort().reverse(),fyears=[...new Set(pool.filter(t=>!isH(t)).map(t=>t.date.slice(0,4)))].sort().reverse();
+  if(ui.stYr!=='all'&&!(ui.stYr[0]==='S'?seasons.includes(ui.stYr.slice(1)):fyears.includes(ui.stYr.slice(1))))ui.stYr='all';
+  let trips=pool;if(ui.stYr!=='all')trips=trips.filter(t=>periodOf(t)===ui.stYr);
   const evs=trips.flatMap(t=>t.events.map(e=>({e,t})));
   const H=evs.filter(x=>x.e.h),seen=evs.filter(x=>isSeen(x.e)),miss=evs.filter(x=>x.e.c==='miss');
   const kept=hN(H.filter(x=>x.e.h.fate!=='Released')),rel=H.length-H.filter(x=>x.e.h.fate!=='Released').length;
   const hours=trips.reduce((a,t)=>a+tripHours(t),0);
-  const filt=`<div class="row" style="margin-bottom:12px"><select id="stYr" style="flex:1"><option value="all">All years</option>${yrs.map(y=>`<option ${ui.stYr===y?'selected':''}>${y}</option>`).join('')}</select><select id="stType" style="flex:1"><option value="all">All types</option>${Object.entries(TYPES).map(([k,v])=>`<option value="${k}" ${ui.stType===k?'selected':''}>${v.o??v.i} ${v.l}</option>`).join('')}</select></div>`;
+  const filt=`<div class="row" style="margin-bottom:12px"><select id="stYr" style="flex:1"><option value="all">${tyH===false?'All years':'All seasons'}</option>${seasons.length?`<optgroup label="Hunting seasons (fall → winter)">${seasons.map(s=>`<option value="S${s}" ${ui.stYr==='S'+s?'selected':''}>${s} season</option>`).join('')}</optgroup>`:''}${fyears.length?`<optgroup label="Fishing years">${fyears.map(y=>`<option value="Y${y}" ${ui.stYr==='Y'+y?'selected':''}>${y} fishing</option>`).join('')}</optgroup>`:''}</select><select id="stType" style="flex:1"><option value="all">All types</option>${Object.entries(TYPES).map(([k,v])=>`<option value="${k}" ${ui.stType===k?'selected':''}>${v.o??v.i} ${v.l}</option>`).join('')}</select></div>`;
   if(!trips.length)return`<div class="wrap">${pageHead('Your numbers','Stats','',{home:true})}${filt}<div class="empty"><b>📊</b>Stats show up once you've logged some trips.</div></div>`;
   // harvest table
   const hg={};H.forEach(({e})=>{const h=e.h;const key=[h.species||e.l,h.sex||'',h.fate||''].join('|');const g=hg[key]=hg[key]||{n:0,best:null,bestTxt:''};g.n+=h.count||1;const score=h.length||h.weight||h.spread||parseInt(h.points)||0;if(score&&(g.best==null||score>g.best)){g.best=score;g.bestTxt=h.length?h.length+'″':h.weight?h.weight+' lb':h.spread?h.spread+'″ spread':h.points+' pts'}});
@@ -1916,6 +1961,8 @@ function vStats(){
     <div class="card"><div class="v">${rel}</div><div class="k">Released</div></div>
     <div class="card"><div class="v">${miss.length}</div><div class="k">Missed / lost</div></div>
   </div>
+  ${ui.stYr==='all'&&trips.filter(isH).length?(()=>{const g={};trips.filter(isH).forEach(t=>{const s=seasonOf(t.date);const r=g[s]=g[s]||{n:0,d:0,h:0,seen:0};r.n++;r.d+=Math.max(1,tripDays(t).length);r.h+=hN(harvests(t));r.seen+=t.events.filter(isSeen).length});
+    return`<h2>Season by season</h2><div class="card"><div class="xs mu" style="margin-bottom:6px">Each season runs from fall into the next winter (July–June), so a January hunt counts with the fall it started in.</div><table class="t"><tr><th>Season</th><th class="n">Trips</th><th class="n">Days</th><th class="n">Seen</th><th class="n">Bagged</th></tr>${Object.entries(g).sort((a,b)=>b[0].localeCompare(a[0])).map(([s,r])=>`<tr data-a="stseason" data-s="S${s}" style="cursor:pointer"><td><b>${s}</b></td><td class="n">${r.n}</td><td class="n">${r.d}</td><td class="n">${r.seen}</td><td class="n">${r.h}</td></tr>`).join('')}</table></div>`})():''}
   ${hrows.length?`<h2>${fishOnly?'Catch':'Harvest'} by species</h2><div class="card"><table class="t"><tr><th>Species</th><th>Sex / fate</th><th class="n">#</th><th class="n">Biggest</th></tr>${hrows.map(([k,g])=>{const[sp,sx,fa]=k.split('|');return`<tr><td>${esc(sp)}</td><td class="mu">${esc([sx,fa].filter(Boolean).join(' · '))}</td><td class="n"><b>${g.n}</b></td><td class="n">${esc(g.bestTxt)}</td></tr>`}).join('')}</table></div>`:''}
   ${slr.length?`<h2>${fishOnly?'Other events':'Game seen'}</h2><div class="card">${slr.map(([l,n])=>`<div class="bar"><span class="lb">${esc(l)}</span><span class="tr"><i style="width:${n/slMax*100}%"></i></span><span class="vv">${n}</span></div>`).join('')}</div>`:''}
   ${evs.length?`<h2>Activity by time of day</h2><div class="card"><div class="hours">${hr.slice(h0,h1+1).map((n,i)=>`<div title="${h0+i}:00 — ${n}" style="height:${n/hMax*100}%;${hh[h0+i]?'':'opacity:.55'}"></div>`).join('')}</div><div class="hours-lbl">${hr.slice(h0,h1+1).map((n,i)=>`<span>${(h0+i)%3===0?((h0+i)%12||12)+((h0+i)<12?'a':'p'):''}</span>`).join('')}</div><div class="xs mu" style="margin-top:6px">All logged sightings, shots and catches. Brighter bars include a harvest/catch.</div></div>`:''}
@@ -1929,9 +1976,11 @@ function vStats(){
 }
 
 /* ---------- settings ---------- */
+function setTheme(v){S.settings.theme=v;save();document.documentElement.classList.toggle('light',v!=='dark');const m=document.querySelector('meta[name=theme-color]');if(m)m.content=v==='dark'?'#11150f':'#ffffff';render();toast(v==='dark'?'🌙 Dark screen':'☀️ Bright screen',[],1200)}
 function vSettings(){
   let size=0;try{size=(localStorage.getItem(KEY)||'').length}catch(e){}
   return`<div class="wrap">${pageHead('App setup','Settings','Atlas, KDWP map, dogs, backup',{home:true})}
+  <h2>☀️ Screen</h2><div class="card"><div class="sm" style="margin-bottom:8px">Bright is easiest to read outdoors. Dark is easier on your eyes before sunrise.</div><div class="seg" style="margin:0"><button class="${S.settings.theme==='dark'?'':'on'}" data-a="theme" data-v="light" style="min-height:48px">☀️ Bright</button><button class="${S.settings.theme==='dark'?'on':''}" data-a="theme" data-v="dark" style="min-height:48px">🌙 Dark</button></div></div>
   <h2>📷 Past atlas pages</h2><div class="card">${oldPagesCardHtml()}</div>
   <h2>🐕 My dogs</h2><div class="card" id="dogsCard">${myDogsHtml()}</div>
   <h2>Backup</h2>
@@ -2360,20 +2409,20 @@ function huntStartPanel(t){
   const placesN=(S.places||[]).filter(pl=>pl.name&&placeVisits(pl.id).length).sort((a,b)=>(placeVisits(b.id)[0]?.t.date||'').localeCompare(placeVisits(a.id)[0]?.t.date||'')).map(pl=>pl.name);
   const here=TR&&pos&&Date.now()-pos.t<180000?tractAt(pos.lat,pos.lng):null;
   const chips=[...new Set([...sug,...placesN,...spots,...recent])].filter(c=>!here||c!==tractTitle(here)).slice(0,14);
-  host.innerHTML=`<div class="fstep" style="color:var(--ac)">Day ${dayNo(t,curDay(t))} · Spot ${n}</div>
-    <div class="fq">${n>1?'Which spot next?':'Where are you hunting first today?'}</div>
-    <div class="fhint">A parcel, or a side of one. Each spot gets its own dogs, map and flushes.</div>
+  host.innerHTML=`<div class="fstep" style="color:var(--ac)">Day ${dayNo(t,curDay(t))} · Parcel ${n}</div>
+    <div class="fq">${n>1?'Which parcel next?':'Which parcel are you hunting first today?'}</div>
+    <div class="fhint">A parcel, or a side of one. Each parcel gets its own dogs, map and flushes.</div>
     <input id="hsName" placeholder="e.g. Road K walk-in, west half" style="margin-top:10px">
     ${here&&!isClosedKind(here)?`<button class="suggest" id="hsHere" style="margin-top:8px">📍 <b>You're in ${esc(tractTitle(here))}</b> — tap to use it<br><span class="xs">${esc(tractSub(here))}</span></button>`:''}
     ${chips.length?`<div class="chips" style="margin-top:8px">${chips.map(c=>`<button class="chip" data-hn="${esc(c)}">${esc(c)}</button>`).join('')}</div>`:''}
     <label class="f" style="margin-top:14px"><span>🐕 Dogs for this hunt</span></label>${dogChipsHtml(sel)}
-    <button class="btn pri full" id="hsGo" style="min-height:60px;font-size:18px;margin-top:14px">▶ Start spot ${n}</button>`;
+    <button class="btn pri full" id="hsGo" style="min-height:60px;font-size:18px;margin-top:14px">▶ Start parcel ${n}</button>`;
   bindDogChips(sel);let useTract=null;
   if($('#hsHere'))$('#hsHere').onclick=()=>{useTract=here;$('#hsName').value=tractTitle(here);$('#hsHere').style.borderColor='var(--ac)'};
   $$('[data-hn]',host).forEach(b=>b.onclick=()=>{$('#hsName').value=b.dataset.hn;$$('[data-hn]',host).forEach(x=>x.classList.toggle('on',x===b))});
-  $('#hsGo').onclick=()=>{const nm=$('#hsName').value.trim()||`Spot ${n}`;const dv=$('#dogNew')&&$('#dogNew').value.trim();if(dv)sel.add(dv);
+  $('#hsGo').onclick=()=>{const nm=$('#hsName').value.trim()||`Parcel ${n}`;const dv=$('#dogNew')&&$('#dogNew').value.trim();if(dv)sel.add(dv);
     const h=startHunt(t,nm,[...sel]);const pl=(S.places||[]).find(p=>p.name&&(p.name===nm||nm.startsWith(p.name+' (')));if(pl){h.placeId=pl.id;save()}
-    const tr=useTract||(here&&!isClosedKind(here)?here:null);if(tr)linkHuntToTract(t,h,tr);syncWakeLock();vib();closeFlowScreen();ui.openHunts[h.id]=true;ui.focusHunt=ui.focusHunt||{};delete ui.focusHunt[t.id];updateLog(t);window.scrollTo({top:0,behavior:'smooth'});toast(`▶ Day ${dayNo(t,dayOf(h.start))} · Spot ${huntNo(t,h)} started — tap ＋ Flush when birds get up`,[],3000);
+    const tr=useTract||(here&&!isClosedKind(here)?here:null);if(tr)linkHuntToTract(t,h,tr);syncWakeLock();vib();closeFlowScreen();ui.openHunts[h.id]=true;ui.focusHunt=ui.focusHunt||{};delete ui.focusHunt[t.id];updateLog(t);window.scrollTo({top:0,behavior:'smooth'});toast(`▶ ${dsLabel(t,h)} started — tap ＋ Flush when birds get up`,[],3000);
     const c=$('#flBody');if(c){const r=c.parentElement.getBoundingClientRect();window.scrollBy({top:r.top-10,behavior:'smooth'})}};
 }
 function huntDonePanel(t){
@@ -2749,20 +2798,20 @@ function openFlowScreen(t){
 }
 function openHuntStartScreen(t,undoPrev){
   closeFlowScreen();const n=t.fields.filter(f=>dayOf(f.start)===curDay(t)).length+1;
-  flowOv=fullOverlay(`<div class="fohead"><button class="btn sm" id="fsCancel" data-back="1">‹ Back</button><div style="flex:1;text-align:center"><b>Start Day ${dayNo(t,curDay(t))} · Spot ${n}</b><div class="xs mu">${esc(tripName(t))}</div></div><span style="width:78px"></span></div>
+  flowOv=fullOverlay(`<div class="fohead"><button class="btn sm" id="fsCancel" data-back="1">‹ Back</button><div style="flex:1;text-align:center"><b>Start Day ${dayNo(t,curDay(t))} · ${t.type==='upland'?'Parcel':'Spot'} ${n}</b><div class="xs mu">${esc(tripName(t))}</div></div><span style="width:78px"></span></div>
     <div class="foscroll"><div id="flBody" style="padding:14px 14px 40px;max-width:720px;margin:0 auto"></div></div>`);
   flowOv.querySelector('#fsCancel').onclick=()=>{closeFlowScreen();if(undoPrev)undoPrev()};
   huntStartPanel(t);
 }
 /* bottom action bar */
 function actionBar(t){if(!hasFlow(t))return'';const UP=t.type==='upland';const h=UP?curHunt(t):null;const noun=cap(flowNoun(t));
-  if(UP&&!h)return`<div class="abar"><button class="pri" data-a="nexthunt" style="flex:2">▶ Start ${t.fields.some(f=>dayOf(f.start)===curDay(t))?'next':'first'} spot</button><button data-a="barmap">🗺️ Map</button></div>`;
-  return`<div class="abar"><button class="pri" data-a="flowgo" style="flex:1.6">＋ ${noun}</button>${UP?`<button data-a="nexthunt">Next spot ▸</button>`:''}<button data-a="barmap">🗺️ ${UP?'Parcel map':'Map'}</button></div>`}
+  if(UP&&!h)return`<div class="abar"><button class="pri" data-a="nexthunt" style="flex:2">▶ Start ${t.fields.some(f=>dayOf(f.start)===curDay(t))?'next':'first'} parcel</button><button data-a="barmap">🗺️ Map</button></div>`;
+  return`<div class="abar"><button class="pri" data-a="flowgo" style="flex:1.6">＋ ${noun}</button>${UP?`<button data-a="nexthunt">Next parcel ▸</button>`:''}<button data-a="barmap">🗺️ ${UP?'Parcel map':'Map'}</button></div>`}
 /* one entry line with edit / delete */
 function entryRow(t,e,opts={}){const txt=e.fl?e.fl.text:evLabel(e);
   return`<div class="frow ${ui.hl===e.id?'hl':''}" id="ev_${e.id}"><button class="ftxt" data-a="editev" data-id="${e.id}"><span class="tm">${fmtT(e.t)}</span><span class="dot ${e.c}"></span>${esc(txt)}${e.photos&&e.photos.length?' 📷':''}${e.note?`<span class="xs mu" style="display:block;padding-left:22px">${esc(e.note)}</span>`:''}</button><button class="ib" data-a="editev" data-id="${e.id}" aria-label="Edit">✎</button><button class="ib" data-a="delev" data-id="${e.id}" aria-label="Delete">🗑</button></div>`}
 function dogStrip(h,label){const ds=h.dogs||[];return`<div class="dogstrip">${ds.length?ds.map(d=>`<span class="row" style="gap:6px">${dogAv(d,34)}<b>${esc(d)}</b></span>`).join(''):'<span class="sm mu">No dogs at this spot</span>'}<span class="xs mu" style="margin-left:auto">${label}</span></div>`}
-function dsLabel(t,h){return`Day ${dayNo(t,dayOf(h.start))} · Spot ${huntNo(t,h)}`}
+function dsLabel(t,h){return`Day ${dayNo(t,dayOf(h.start))} · ${t.type==='upland'?'Parcel':'Spot'} ${huntNo(t,h)}`}
 function huntCard(t,h){const P=huntParcel(t,h);const st=huntStats(t,h);
   const ev=huntEvents(t,h).filter(e=>e.k!=='spread').sort((a,b)=>b.t-a.t);const pl=h.placeId&&place(h.placeId);const desc=(P&&P.notes)||h.notes||'';
   h.photos=h.photos||[];bindPhotoBlock('hp_'+h.id,h.photos,()=>save());
@@ -2797,8 +2846,13 @@ function vLogFlow(t){
   if(UP&&view==='spot')body=`<h2 style="margin-top:4px">Spots hunted this trip (${tripSpots(t).length})</h2>${spotsView(t)}`;
   else if(UP){const cur=curHunt(t);const todays=t.fields.filter(f=>dayOf(f.start)===cd);const fid=(ui.focusHunt||{})[t.id];const foc=todays.find(h=>h.id===fid)||(cur&&todays.includes(cur)?cur:null);const others=todays.filter(f=>f!==foc).slice().reverse();
     const inHunt=new Set(t.fields.flatMap(h=>huntEvents(t,h).map(e=>e.id)));const loose=t.events.filter(e=>!inHunt.has(e.id)&&e.k!=='spread'&&dayOf(e.t)===cd).sort((a,b)=>b.t-a.t);
-    body=`${dayH}${todays.length?(foc?huntCard(t,foc):justDoneCard(t)||`<div class="card sm" style="padding:12px;text-align:center">Between spots. Tap <b>▶ Start next spot</b> below, or tap a spot to open it.</div>`)+(others.length?`<h2>${foc?'Other spots this day':'Spots this day'} (${others.length}) <span class="xs" style="text-transform:none;letter-spacing:0">— tap to open</span></h2>${others.map(h=>huntCompact(t,h)).join('')}`:''):`<div class="card" style="text-align:center;padding:24px 14px"><div style="font-size:34px">🐕</div><b>No spots yet this day</b><div class="sm mu" style="margin:6px 0 0">Tap <b>▶ Start first spot</b> below when you get to your first parcel.</div></div>`}
-      ${loose.length?`<h2>Not at a spot (${loose.length})</h2><div class="card" style="padding:4px 8px">${loose.map(e=>entryRow(t,e)).join('')}</div>`:''}`}
+    const ordered=todays.slice().sort((a,b)=>(a===cur?-1:b===cur?1:a.start-b.start));
+    body=`${dayH}${justDoneCard(t)}
+      ${cur&&todays.includes(cur)?`<div class="row" style="gap:8px;margin:0 0 10px"><button class="btn pri" data-a="flowgo" style="flex:1.4;min-height:60px;font-size:18px">＋ Flush</button><button class="btn" data-a="huntfinish" data-id="${cur.id}" style="flex:1;min-height:60px">🏁 Finish parcel</button></div>`:''}
+      <h2 style="margin-top:6px">Parcels hunted this day (${todays.length})</h2>
+      ${ordered.map(h=>parcelTile(t,h,h===cur)).join('')||`<div class="card sm mu" style="text-align:center;padding:16px">No parcels yet today.</div>`}
+      ${live||!t.done?`<button class="ptile" data-a="nexthunt" style="border-style:dashed;justify-content:center;color:var(--ac);font-weight:800;font-size:17px;min-height:60px">＋ ${todays.length?'Start the next parcel':'Start the first parcel'}</button>`:''}
+      ${loose.length?`<h2>Not at a parcel (${loose.length})</h2><div class="card" style="padding:4px 8px">${loose.map(e=>entryRow(t,e)).join('')}</div>`:''}`}
   else{const all=t.events.filter(e=>e.k!=='spread'&&!(e.via&&t.events.some(x=>x.id===e.via)));const noun=flowNoun(t);const cf=t.fields.find(f=>!f.end);
     const row=e=>{const kids=t.events.filter(x=>x.via===e.id);return entryRow(t,e)+kids.map(k=>`<div style="padding-left:22px">${entryRow(t,k)}</div>`).join('')};
     const grp=list=>{const m=new Map();list.forEach(e=>{const k=e.field||'';if(!m.has(k))m.set(k,[]);m.get(k).push(e)});return[...m.entries()]};
@@ -2943,6 +2997,78 @@ function justDoneCard(t){const h=t.fields.find(f=>f.id===ui.huntDone[t.id]&&f.en
 function setupLine(t,cf){const T=typeof spreadTotals==='function'?spreadTotals(t.spread):{n:0};const bits=[cf?'📍 '+cf.name:'📍 <span class="mu">no spot</span>',usesDogs(t)&&t.curDogs&&t.curDogs.length?'🐕 '+t.curDogs.join(', '):'',T.n?T.n+' decoys':''].filter(Boolean);
   return`<button class="setupline" data-a="tab" data-tab="info"><span style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${bits.map(b=>b.startsWith('📍 <span')?b:esc(b)).join(' · ')}</span><span class="xs" style="color:var(--ac);flex:none">✎ Info</span></button>`}
 function setupBlock(t){const cf=t.fields.find(f=>!f.end);return`<button class="fieldbar" style="width:100%;text-align:left" data-a="pickfield"><span style="font-size:20px">📍</span><div class="grow"><div class="xs mu">Spot you're hunting</div><div class="nm">${cf?esc(cf.name):'<span class="mu" style="font-weight:400">Not set — tap to name it</span>'}</div></div><span class="btn sm">${cf?'Change':'Set'}</span></button>${usesDogs(t)?`<button class="fieldbar" id="dogbar" style="width:100%;text-align:left" data-a="dogs"><span style="font-size:20px">🐕</span><div class="grow"><div class="xs mu">Dogs</div><div class="nm">${t.curDogs&&t.curDogs.length?esc(t.curDogs.join(', ')):'<span class="mu" style="font-weight:400">No dog — tap to add</span>'}</div></div><span class="btn sm">Edit</span></button>`:''}${SPREAD_TYPES.includes(t.type)?spreadBar(t):''}`}
+
+/* ===== upland parcels: big tiles on the day page, each opens its own page ===== */
+function parcelTile(t,h,isCur){const P=huntParcel(t,h);const st=huntStats(t,h);const last=huntEvents(t,h).filter(e=>e.fl).sort((a,b)=>b.t-a.t)[0];
+  return`<button class="ptile ${isCur?'now':''} ${h.end?'done':''}" data-a="openparcel" data-id="${h.id}"><span class="pnum"><i>PARCEL</i>${huntNo(t,h)}</span>
+    <span class="pmain"><span class="pstat">${isCur?'● Hunting now':h.end?'✓ Finished':'Paused'}</span><b>${esc(h.name)}</b>
+      <span class="sm">${fmtT(h.start)}${h.end?'–'+fmtT(h.end):' – now'} · ${esc(huntStatTxt(st))}</span>
+      ${(h.dogs||[]).length?`<span class="xs mu">🐕 ${esc(h.dogs.join(', '))}</span>`:''}
+      ${isCur&&last?`<span class="xs" style="margin-top:2px">Last: ${fmtT(last.t)} ${esc(last.fl.text.slice(0,60))}</span>`:''}</span>
+    ${P?`<img class="pth" data-ph="${P.comp||P.baseImg}" alt="">`:''}<span class="pchev">›</span></button>`}
+let parcelOv=null;
+function parcelPageBody(t,h){const P=huntParcel(t,h);const st=huntStats(t,h);const pl=h.placeId&&place(h.placeId);const live=S.active===t.id;const isCur=curHunt(t)===h;
+  const ev=huntEvents(t,h).filter(e=>e.k!=='spread').sort((a,b)=>b.t-a.t);const desc=(P&&P.notes)||h.notes||'';h.photos=h.photos||[];bindPhotoBlock('hp_'+h.id,h.photos,()=>save());
+  return`<div class="card" style="padding:12px"><div class="pstat" style="color:${isCur?'var(--gr)':'var(--mu)'}">${isCur?'● Hunting now':h.end?'✓ Finished':'Paused'}</div>
+      <div style="font-size:22px;font-weight:800;line-height:1.2;margin:2px 0">${esc(h.name)}</div>
+      <div class="sm">${fmtDate(dayOf(h.start),{weekday:'short',month:'short',day:'numeric'})} · ${fmtT(h.start)}${h.end?'–'+fmtT(h.end):' – now'}</div>
+      <div class="sm" style="margin-top:4px"><b>${esc(huntStatTxt(st))}</b></div>
+      ${pl?`<div class="xs mu" style="margin-top:4px">📍 ${esc(placeName(pl))} · ${esc(placeWhere(pl))}</div>`:''}</div>
+    ${dogStrip(h,h.end?'dogs here':'dogs hunting now')}
+    ${P?`<button data-a="huntmap" data-id="${h.id}" style="display:block;width:100%;padding:0;margin:8px 0;border-radius:12px;overflow:hidden;border:1px solid var(--line)"><img data-ph="${P.comp||P.baseImg}" alt="Parcel map" style="width:100%;display:block;max-height:260px;object-fit:cover"></button>`:''}
+    ${desc?`<button class="card sm" data-a="huntdesc" data-id="${h.id}" style="display:block;text-align:left;width:100%;color:var(--tx)">📝 ${esc(desc)}</button>`:''}
+    <div class="pgrid">
+      ${isCur&&live?`<button class="btn pri wide" data-a="flowgo" style="min-height:64px;font-size:18px">＋ Log a flush here</button><button class="btn wide" data-a="huntfinish" data-id="${h.id}" style="border-color:var(--gr)"><b>🏁</b>Finish hunting this parcel</button>`:''}
+      ${h.end&&live?`<button class="btn wide" data-a="huntreopen" data-id="${h.id}"><b>↺</b>Go back to hunting this parcel</button>`:''}
+      <button class="btn" data-a="huntmap" data-id="${h.id}"><b>🗺️</b>${P?'Parcel map':'Add atlas map'}</button>
+      <button class="btn" data-a="huntdesc" data-id="${h.id}"><b>📝</b>${desc?'Edit description':'Description'}</button>
+      <button class="btn" data-a="huntedit" data-id="${h.id}"><b>🐕</b>Dogs, name & times</button>
+      <button class="btn" data-a="parcelchange" data-id="${h.id}"><b>🔄</b>Change parcel</button>
+      ${pl?`<button class="btn" data-a="place" data-id="${pl.id}"><b>📊</b>Parcel history</button>`:''}
+      ${P?`<button class="btn" data-a="parcelmapdel" data-id="${h.id}"><b>🧹</b>Remove map</button>`:''}
+      <button class="btn dan ${pl&&P?'wide':pl||P?'':'wide'}" data-a="parceldel" data-id="${h.id}"><b>🗑</b>Delete this parcel</button>
+    </div>
+    <h2>Flushes here (${ev.length})</h2>
+    <div class="card" style="padding:4px 8px">${ev.length?ev.map(e=>entryRow(t,e)).join(''):`<div class="sm mu" style="padding:10px 4px">No flushes yet${isCur?' — tap <b>＋ Log a flush here</b>':''}.</div>`}</div>
+    <h2>📷 Photos at this parcel</h2>${photoBlockHtml(h.photos,'hp_'+h.id)}<div style="height:30px"></div>`}
+function openParcelPage(t,id){const h=t.fields.find(f=>f.id===id);if(!h)return;
+  const ov=fullOverlay(`<div class="fohead"><button class="btn sm" id="ppBack" data-back="1">‹ Back</button><div style="flex:1;text-align:center;min-width:0"><b id="ppTitle">${esc(dsLabel(t,h))}</b><div class="xs mu" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(tripName(t))}</div></div><button class="icon-btn" data-a="rapid" aria-label="Raptor ID">🦅</button></div>
+    <div class="foscroll"><div id="ppBody" style="padding:12px 12px 20px;max-width:720px;margin:0 auto">${parcelPageBody(t,h)}</div></div>`);
+  parcelOv={ov,tid:t.id,id};ov.querySelector('#ppBack').onclick=()=>{parcelOv=null;ov.close()}}
+function refreshParcelPage(){if(!parcelOv)return;if(!document.body.contains(parcelOv.ov)){parcelOv=null;return}const t=trip(parcelOv.tid);const h=t&&t.fields.find(f=>f.id===parcelOv.id);
+  if(!h){parcelOv.ov.close();parcelOv=null;return}const b=parcelOv.ov.querySelector('#ppBody');const sc=b.parentElement.scrollTop;b.innerHTML=parcelPageBody(t,h);b.parentElement.scrollTop=sc;parcelOv.ov.querySelector('#ppTitle').textContent=dsLabel(t,h)}
+/* swap a parcel for a different one (wrong one picked, or moved across the road) */
+function openChangeParcel(t,h){const P=huntParcel(t,h);
+  const placesN=(S.places||[]).filter(pl=>pl.name&&pl.name!==h.name).sort((a,b)=>(placeVisits(b.id)[0]?.t.date||'').localeCompare(placeVisits(a.id)[0]?.t.date||'')).map(pl=>pl.name);
+  const recent=[...new Set(S.trips.flatMap(x=>x.type==='upland'?x.fields.map(f=>f.name):[]))].filter(n=>n!==h.name);
+  const here=TR&&pos&&Date.now()-pos.t<180000?tractAt(pos.lat,pos.lng):null;
+  const chips=[...new Set([...placesN,...recent])].slice(0,16);
+  openSheet(`<h3>🔄 Change parcel · ${esc(dsLabel(t,h))}</h3>
+    <div class="sm mu" style="margin-bottom:8px">Now: <b style="color:var(--tx)">${esc(h.name)}</b>. Pick the right one — the flushes, dogs and photos stay with it.</div>
+    <input id="cpName" placeholder="Type the parcel name" value="">
+    ${here&&!isClosedKind(here)?`<button class="suggest" id="cpHere" style="margin-top:8px">📍 <b>You're in ${esc(tractTitle(here))}</b> — tap to use it</button>`:''}
+    ${chips.length?`<div class="chips" style="margin-top:8px">${chips.map(c=>`<button class="chip" data-cp="${esc(c)}">${esc(c)}</button>`).join('')}</div>`:''}
+    ${P?`<label class="row card" style="margin-top:12px;gap:10px"><input type="checkbox" id="cpMap" checked style="width:24px;height:24px;min-height:0;flex:none"><span class="sm">Also remove the atlas map drawn for <b>${esc(h.name)}</b></span></label>`:''}
+    <div class="sheet-acts"><button class="btn" data-a="close">Cancel</button><button class="btn pri savebtn" id="cpGo">Change parcel</button></div>`);
+  let useTract=null;
+  if($('#cpHere'))$('#cpHere').onclick=()=>{useTract=here;$('#cpName').value=tractTitle(here);$('#cpHere').style.borderColor='var(--ac)'};
+  $$('[data-cp]').forEach(b=>b.onclick=()=>{useTract=null;$('#cpName').value=b.dataset.cp;$$('[data-cp]').forEach(x=>x.classList.toggle('on',x===b))});
+  $('#cpGo').onclick=()=>{const nm=$('#cpName').value.trim();if(!nm){toast('Pick or type the parcel',[],1800);return}const old=h.name;
+    h.name=nm;delete h.placeId;delete h.tractId;const pl=(S.places||[]).find(p=>p.name&&(p.name===nm||nm.startsWith(p.name+' (')));if(pl)h.placeId=pl.id;
+    if(useTract)linkHuntToTract(t,h,useTract);
+    t.events.forEach(e=>{if(e.huntId===h.id||(!e.huntId&&e.field===old))e.field=h.name});
+    if(P){if($('#cpMap')&&$('#cpMap').checked){delParcelImgs(P);t.parcels=t.parcels.filter(x=>x!==P)}else{P.name=h.name;P.placeId=h.placeId||null}}
+    save();closeSheet();refreshTrip(t);toast(`🔄 ${old} → ${h.name}`,[],2500)}}
+function confirmDelParcel(t,h){const n=huntEvents(t,h).length;const others=t.fields.filter(f=>f!==h);const P=huntParcel(t,h);
+  openSheet(`<h3>🗑 Delete ${esc(dsLabel(t,h))}?</h3><div class="sm" style="margin-bottom:12px"><b>${esc(h.name)}</b> · ${n} flush${n===1?'':'es'}${P?' · atlas map':''}</div>
+    ${n&&others.length?`<button class="btn full" id="pdMove" style="margin-bottom:6px;min-height:52px">Delete it, but move the ${n} flush${n===1?'':'es'} to…</button><select id="pdTo" style="margin-bottom:14px">${others.map(o=>`<option value="${o.id}">${esc(dsLabel(t,o))} · ${esc(o.name)}</option>`).join('')}</select>`:''}
+    <button class="btn dan full" id="pdAll" style="min-height:52px">Delete the parcel${n?` and its ${n} flush${n===1?'':'es'}`:''}</button>
+    <div class="xs mu" style="margin-top:8px">Tip: if you just picked the wrong one, use <b>🔄 Change parcel</b> instead — it keeps everything.</div>
+    <div class="sheet-acts"><button class="btn" data-a="close">Cancel</button></div>`);
+  const kill=moveTo=>{const evs=huntEvents(t,h);if(moveTo){const to=t.fields.find(f=>f.id===moveTo);evs.forEach(e=>{e.huntId=to.id;e.field=to.name})}else{const ids=new Set(evs.map(e=>e.id));t.events=t.events.filter(e=>!ids.has(e.id));evs.forEach(e=>delPhotos(e.photos))}
+    if(P){delParcelImgs(P);t.parcels=t.parcels.filter(x=>x!==P)}if(curHunt(t)===h)h.end=evTime(t);t.fields=t.fields.filter(f=>f!==h);if(ui.huntDone&&ui.huntDone[t.id]===h.id)delete ui.huntDone[t.id];
+    save();closeSheet();refreshTrip(t);toast('Parcel deleted',[],1800)};
+  if($('#pdMove'))$('#pdMove').onclick=()=>kill($('#pdTo').value);$('#pdAll').onclick=()=>kill(null)}
 
 /* ================= Page headers, main menu, trip list, multi-day trips ================= */
 function pageHead(kicker,title,sub,o={}){
@@ -3795,7 +3921,7 @@ function clockBarInner(){const now=Date.now();const z=curZone();const htz=homeTz
   const same=tzOffMin(z.tz,now)===tzOffMin(htz,now);
   let leave='';if(P&&!P.noDrive){const left=P.leave-now;leave=left>0?`<span class="cb-leave ${left<1800000?'soon':''}">🚗 Leave ${dateIn(z.tz,P.leave)!==dateIn(z.tz,now)?fmtIn(z.tz,P.leave,{weekday:'short'}):fmtIn(z.tz,P.leave)}${left<6*36e5?' · '+hm(left):''}</span>`:P.arrive>now?`<span class="cb-leave late">🚗 Leave now!</span>`:''}
   else if(P&&P.noDrive)leave=`<span class="cb-leave">🚗 Set home to time the drive</span>`;
-  return`<a href="#time" class="cb-now"><b>${fmtIn(z.tz,now)}</b> <span>${tzAbbr(z.tz,now)}</span></a>${same?'':`<a href="#time" class="cb-home">🏠 ${fmtIn(htz,now)}</a>`}${leave?`<a href="#time" style="text-decoration:none;min-width:0">${leave}</a>`:''}<button class="cb-rap" data-a="rapid" aria-label="Raptor ID">🦅</button>`}
+  return`<a href="#time" class="cb-now"><b>${fmtIn(z.tz,now)}</b> <span>${tzAbbr(z.tz,now)}</span></a>${same?'':`<a href="#time" class="cb-home">🏠 ${fmtIn(htz,now)}</a>`}${leave?`<a href="#time" style="text-decoration:none;min-width:0">${leave}</a>`:''}<button class="cb-rap" data-a="theme" aria-label="Bright or dark screen" style="margin-left:auto">${S.settings.theme==='dark'?'☀️':'🌙'}</button><button class="cb-rap" data-a="rapid" aria-label="Raptor ID" style="margin-left:0">🦅</button>`}
 function updClock(){const el=document.getElementById('clockbar');if(el){const h=clockBarInner();if(el.innerHTML!==h)el.innerHTML=h}homeAlarmCheck();const tp=document.getElementById('timeLive');if(tp&&route().v==='time'){const n=timeLiveHtml();if(tp.innerHTML!==n)tp.innerHTML=n}}
 function homeAlarmCheck(){const P=leavePlan();if(!P||P.noDrive)return;const B=S.settings.homeBy;const now=Date.now();B.fired=B.fired||{};const z=curZone();
   const warn=(B.warn??30)*6e4;
@@ -4070,6 +4196,10 @@ const ACT={
   logtrip:()=>openLogHunt(),
   loghunt:()=>openLogHunt(),logfish:()=>openLogFish(),logspear:()=>openLiveOrPast('sturgeon'),
   huntfinish:d=>{const t=trip(route().id);const h=t&&t.fields.find(f=>f.id===d.id);if(h)openFinishSpot(t,h)},
+  openparcel:d=>{const t=trip(route().id);if(t)openParcelPage(t,d.id)},
+  parcelchange:d=>{const t=trip(route().id);const h=t&&t.fields.find(f=>f.id===d.id);if(h)openChangeParcel(t,h)},
+  parceldel:d=>{const t=trip(route().id);const h=t&&t.fields.find(f=>f.id===d.id);if(h)confirmDelParcel(t,h)},
+  parcelmapdel:d=>{const t=trip(route().id);const h=t&&t.fields.find(f=>f.id===d.id);const P=h&&huntParcel(t,h);if(P)confirmSheet(`Remove the atlas map for ${h.name}? The flushes stay.`,'Remove map',()=>{delParcelImgs(P);t.parcels=t.parcels.filter(x=>x!==P);save();refreshTrip(t)})},
   huntreopen:d=>{const t=trip(route().id);const h=t&&t.fields.find(f=>f.id===d.id);if(!h)return;const c=curHunt(t);if(c&&c!==h)endHunt(t);h.end=null;delete ui.huntDone[t.id];save();refreshTrip(t)},
   huntdonex:()=>{const t=trip(route().id);if(t){delete ui.huntDone[t.id];refreshTrip(t)}},
   spearlake:()=>{const t=trip(route().id);if(t)openSpearLake(t)},stseen:()=>{const t=trip(route().id);if(t)openSturgeonSeen(t)},stspear:()=>{const t=trip(route().id);if(t)openSpeared(t)},
@@ -4085,6 +4215,8 @@ const ACT={
   goback:()=>goBack(),
   dkhelp:()=>openDuckHelper(),dkid:()=>openDuckHelper(),limov:()=>openLimitsOverlay(),dkquiz:()=>openDuckQuiz(),dkopen:d=>openDuck(d.k),dkpages:d=>openDuckPages(d.p.split(','),d.t),
   dkf:d=>{ui.dkF=d.k;render()},
+  theme:d=>setTheme(d.v||(S.settings.theme==='dark'?'light':'dark')),
+  stseason:d=>{ui.stYr=d.s;render();window.scrollTo(0,0)},
   rapid:()=>openRaptorHelper(),rppics:()=>downloadRaptorPics(),rpopen:d=>openRaptor(d.k),rpf:d=>{ui.rpF=d.k;render()},
   fspotnew:()=>openFishSpotEditor(trip(route().id),null),fspotedit:d=>openFishSpotEditor(trip(route().id),d.id),
   fspotend:d=>{const t=trip(route().id);const h=t.fields.find(f=>f.id===d.id);if(h){h.end=evTime(t);save();render()}},
