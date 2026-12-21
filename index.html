@@ -848,6 +848,7 @@ body:has(.abar) #toast{bottom:calc(150px + var(--sb))}
 .ppmap{display:block;width:100%;padding:0;border:2px solid var(--gr);border-radius:0 0 12px 12px;overflow:hidden;background:#fff;position:relative}.ppmap canvas{display:block;width:100%;min-height:200px;background:#eee}.ppmap span{position:absolute;left:8px;bottom:8px;background:rgba(0,0,0,.7);color:#fff;font-size:12.5px;font-weight:700;padding:5px 9px;border-radius:8px}
 .activebar+.ppmap{border-top:0}.ppmap:not(.activebar+.ppmap){border-radius:12px;border-color:var(--line)}
 .linkbtn{background:none;border:0;color:var(--bl);font-weight:700;font-size:14px;padding:10px 2px;text-align:left;display:block;width:100%}
+.fev{background:#ff2a2a;border:3px solid #fff;border-radius:50%;box-shadow:0 1px 4px rgba(0,0,0,.6)}
 .typerow{display:flex;align-items:center;gap:12px;padding:14px 14px;margin-bottom:8px;border-radius:14px;background:var(--card);border:1.5px solid var(--line);color:var(--tx);text-decoration:none;box-shadow:0 1px 3px rgba(0,0,0,.1)}.typerow>b{font-size:30px;font-weight:400;width:40px;text-align:center}.typerow .tn{display:block;font-size:18px;font-weight:800}.typerow .chev{font-size:26px;color:var(--mu)}
 .pch{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:14px;margin-top:10px;border-radius:14px;border:2px solid var(--ac);background:var(--card);color:var(--tx)}.pch>b{font-size:28px;font-weight:400}.pch span{display:flex;flex-direction:column;gap:2px}.pch span b{font-size:17px}.pch i{font-style:normal;font-size:13px;color:var(--mu)}.pch.on{background:var(--ac);color:#fff}.pch.on i{color:#fff}
 .dayname{display:flex;flex-direction:column;align-items:flex-start;width:100%;text-align:left;background:none;border:0;padding:2px 2px 8px;color:var(--tx);position:relative}.dayname b{font-size:21px;line-height:1.2}.dayname>.xs{position:absolute;right:4px;top:18px;font-size:15px}
@@ -3144,14 +3145,37 @@ function openFarmEditor(farm,onSave){const pts=farm&&farm.bnd?farm.bnd.map(x=>[.
   ov.style.display='flex';ov.style.flexDirection='column';const Q=q=>ov.querySelector(q);
   const m=L.map(Q('#feMap'),{zoomControl:true,attributionControl:true});LAYERS.sat.tiles.forEach(x=>L.tileLayer(x.u,{subdomains:x.s||'abc',maxNativeZoom:x.max,maxZoom:20,crossOrigin:true,opacity:x.op||1,attribution:x.attr||''}).addTo(m));
   if(pts.length>2)m.fitBounds(pts,{padding:[30,30]});else if(pos)m.setView([pos.lat,pos.lng],16);else{const lp=S.settings.lastPos;m.setView(lp?[lp.lat,lp.lng]:[38.5,-99.5],lp?15:7)}
-  let poly=null,dots=[];const draw=()=>{if(poly)m.removeLayer(poly);dots.forEach(d=>m.removeLayer(d));dots=[];if(pts.length>1)poly=L.polygon(pts,{color:'#ff2a2a',weight:3,fillOpacity:.1}).addTo(m);else poly=null;
-    pts.forEach(p=>dots.push(L.circleMarker(p,{radius:6,color:'#fff',weight:2,fillColor:'#ff2a2a',fillOpacity:1}).addTo(m)));Q('#feHint').innerHTML=pts.length<3?`Zoom to the farm, then <b>tap each corner</b> of the land you can hunt. ${pts.length?pts.length+' point'+(pts.length>1?'s':'')+' so far.':''}`:`✓ ${pts.length} corners. Keep tapping to add more, or name it and tap <b>Save this land</b>.`};
-  m.on('click',e=>{pts.push([+e.latlng.lat.toFixed(6),+e.latlng.lng.toFixed(6)]);draw()});draw();setTimeout(()=>m.invalidateSize(),200);
+  let poly=null,dots=[];const ico=L.divIcon({className:'fev',iconSize:[22,22],iconAnchor:[11,11]});
+  const draw=()=>{if(poly)m.removeLayer(poly);dots.forEach(d=>m.removeLayer(d));dots=[];if(pts.length>1)poly=(pts.length>2?L.polygon:L.polyline)(pts,{color:'#ff2a2a',weight:3,fillOpacity:.1,interactive:false}).addTo(m);else poly=null;
+    pts.forEach((p,i)=>{const mk=L.marker(p,{icon:ico,draggable:true,autoPan:true}).addTo(m);mk.on('drag',e=>{const ll=e.target.getLatLng();pts[i]=[+ll.lat.toFixed(6),+ll.lng.toFixed(6)];if(poly)poly.setLatLngs(pts)});mk.on('dragend',draw);dots.push(mk)});
+    Q('#feHint').innerHTML=pts.length<3?`Zoom to the farm, then <b>tap along the boundary</b> of the land you can hunt — as many points as you need. ${pts.length?pts.length+' point'+(pts.length>1?'s':'')+' so far.':''}`:`✓ ${pts.length} points. Tap to add more — tap <b>on a red line</b> to add a bend there, <b>drag a dot</b> to move it.`};
+  const segD=(p,a,b)=>{const dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy;let u=l?((p.x-a.x)*dx+(p.y-a.y)*dy)/l:0;u=Math.max(0,Math.min(1,u));return Math.hypot(p.x-a.x-u*dx,p.y-a.y-u*dy)};
+  m.on('click',e=>{const q=[+e.latlng.lat.toFixed(6),+e.latlng.lng.toFixed(6)];
+    if(pts.length>=3){const P=m.latLngToContainerPoint(e.latlng);let bi=-1,bd=22;for(let i=0;i<pts.length;i++){const a=m.latLngToContainerPoint(pts[i]),b=m.latLngToContainerPoint(pts[(i+1)%pts.length]);const d=segD(P,a,b);if(d<bd){bd=d;bi=i}}
+      if(bi>=0){pts.splice(bi+1,0,q);draw();return}}
+    pts.push(q);draw()});draw();setTimeout(()=>m.invalidateSize(),200);
   Q('#feUndo').onclick=()=>{pts.pop();draw()};Q('#feClr').onclick=()=>{pts.length=0;draw()};Q('#feMe').onclick=()=>{if(pos)m.setView([pos.lat,pos.lng],17);else{startGPS();toast('Getting a GPS fix…',[],2000)}};
   Q('#feX').onclick=()=>ov.close();
   Q('#feGo').onclick=async()=>{const nm=Q('#feN').value.trim();if(pts.length<3){toast('Tap at least 3 corners of the land',[],2500);return}if(!nm){toast('Give it a name',[],2000);Q('#feN').focus();return}
     const pl=farm||{id:uid(),kind:'farm',created:Date.now(),past:[]};pl.name=nm;pl.bnd=pts.map(x=>[...x]);pl.notes=Q('#feNo').value.trim();const b=llBox(pts);pl.lat=(b.s+b.n)/2;pl.lng=(b.w+b.e)/2;
     if(!farm){S.places=S.places||[];S.places.push(pl)}save();const off=Q('#feOff').checked;ov.close();if(off)await saveFarmTiles(pl);onSave&&onSave(pl);if(route().v==='parcels')render()}}
+
+function openFarmMap(f){const vs=placeVisits(f.id).filter(v=>v.h).sort((a,b)=>b.h.start-a.h.start);const cols=['#ffd400','#00e5ff','#ff7bd5','#7CFF4F','#ff9f1c','#b388ff'];const seasons=[...new Set(vs.map(v=>seasonOf(v.t.date)))];
+  const ov=fullOverlay(`<div class="fohead"><button class="btn sm" id="fmBack" data-back="1">‹ Back</button><div style="flex:1;text-align:center;min-width:0"><b>${esc(f.name)}</b><div class="xs mu">${vs.length} hunt${vs.length===1?'':'s'} · ${f.tiles?'saved for offline':'not saved for offline'}</div></div><button class="btn sm" id="fmEdit">✎ Edit</button></div>
+    <div id="fmMap" style="flex:1;min-height:0"></div>
+    <div style="padding:10px 12px;background:var(--bg);border-top:1px solid var(--line);max-height:38vh;overflow:auto">
+      ${f.notes?`<div class="sm" style="margin-bottom:6px">📝 ${esc(f.notes)}</div>`:''}
+      ${seasons.length?`<div class="chips" style="margin-bottom:6px">${seasons.map((s,i)=>`<span class="pill" style="border-color:${cols[i%cols.length]}"><b style="color:${cols[i%cols.length]}">━</b> ${esc(s)}</span>`).join('')}<span class="pill">● flush</span></div>`:'<div class="sm mu">No hunts here yet — routes and flushes show up here after you hunt it.</div>'}
+      ${vs.slice(0,12).map(v=>{const st=huntStats(v.t,v.h);return`<button class="ocomp" data-fmgo="${v.t.id}"><span style="flex:1;min-width:0"><b>${esc(fmtDate(v.t.date,{weekday:'short',month:'short',day:'numeric',year:'numeric'}))}</b><br><span class="xs mu">${esc(huntStatTxt(st))}${(v.h.dogs||[]).length?' · 🐕 '+esc(v.h.dogs.join(', ')):''}</span></span><span class="mu">›</span></button>`}).join('')}
+      ${f.tiles?'':`<button class="btn full" id="fmSave" style="margin-top:6px">⬇ Save for use with no signal</button>`}</div>`);
+  ov.style.display='flex';ov.style.flexDirection='column';const Q=q=>ov.querySelector(q);
+  const m=L.map(Q('#fmMap'),{zoomControl:true});LAYERS.sat.tiles.forEach(x=>L.tileLayer(x.u,{subdomains:x.s||'abc',maxNativeZoom:x.max,maxZoom:20,crossOrigin:true,opacity:x.op||1,attribution:x.attr||''}).addTo(m));
+  const all=[];if(f.bnd&&f.bnd.length>2){L.polygon(f.bnd,{color:'#ff2a2a',weight:3,fillOpacity:.06,interactive:false}).addTo(m);all.push(...f.bnd)}
+  vs.forEach(v=>{const c=cols[seasons.indexOf(seasonOf(v.t.date))%cols.length];const tr=(v.h.track||[]).map(p=>[p[0],p[1]]);if(tr.length>1){L.polyline(tr,{color:'#000',weight:5,opacity:.5,interactive:false}).addTo(m);L.polyline(tr,{color:c,weight:3,dashArray:'6 5',interactive:false}).addTo(m);all.push(...tr)}
+    v.t.events.filter(e=>e.huntId===v.h.id&&e.lat!=null&&e.fl&&!NONE(e.fl)).forEach(e=>{const kill=e.fl.shot==='Fell'||e.h;L.circleMarker([e.lat,e.lng],{radius:7,color:'#000',weight:2,fillColor:kill?'#ff7a00':'#2f8cff',fillOpacity:1}).addTo(m).bindPopup(`<b>${esc(fmtDate(v.t.date,{month:'short',day:'numeric',year:'numeric'}))} ${fmtT(e.t)}</b><br>${esc(e.fl.text||'')}`);all.push([e.lat,e.lng])})});
+  if(all.length)m.fitBounds(all,{padding:[25,25]});else m.setView([f.lat,f.lng],16);setTimeout(()=>m.invalidateSize(),200);
+  Q('#fmBack').onclick=()=>ov.close();Q('#fmEdit').onclick=()=>{ov.close();openFarmEditor(f,()=>openFarmMap(f))};if(Q('#fmSave'))Q('#fmSave').onclick=async()=>{await saveFarmTiles(f);ov.close();openFarmMap(f)};
+  ov.querySelectorAll('[data-fmgo]').forEach(b=>b.onclick=()=>{ov.close();ui.tab='log';go('trip-'+b.dataset.fmgo)})}
 function openFarmPicker(onPick){const fs=farms().map(f=>({f,d:pos?distM(pos.lat,pos.lng,f.lat,f.lng):null})).sort((a,b)=>(a.d??1e12)-(b.d??1e12));
   openSheet(`<h3>🏡 Private land</h3><div class="sm mu" style="margin-bottom:8px">Pick the land you’re hunting — its satellite map becomes the parcel map.</div>
     ${fs.map(({f,d})=>`<button class="ocomp" data-fp="${f.id}"><span style="font-size:24px">🏡</span><span style="flex:1;min-width:0"><b>${esc(f.name)}</b><br><span class="xs mu">${d!=null?(d/1609).toFixed(d<16090?1:0)+' mi away · ':''}${f.tiles?'✓ saved for offline':'⚠️ not saved for offline'}</span></span><span class="mu">›</span></button>`).join('')||'<div class="sm mu" style="margin:8px 0">No private land mapped yet.</div>'}
@@ -3159,7 +3183,7 @@ function openFarmPicker(onPick){const fs=farms().map(f=>({f,d:pos?distM(pos.lat,
     <div class="sheet-acts"><button class="btn" data-a="close">Cancel</button></div>`);
   $$('[data-fp]').forEach(b=>b.onclick=()=>{closeSheet();onPick(place(b.dataset.fp))});$('#fpNew').onclick=()=>{closeSheet();openFarmEditor(null,pl=>onPick(pl))}}
 function farmsSectionHtml(){const fs=farms();
-  return`<h2>🏡 Private land (satellite maps)</h2>${fs.map(f=>{const vs=placeVisits(f.id);return`<div class="card row" style="gap:10px;align-items:center"><span style="font-size:24px">🏡</span><span style="flex:1;min-width:0"><b>${esc(f.name)}</b><br><span class="xs mu">${vs.length} visit${vs.length===1?'':'s'} · ${f.tiles?`saved offline ${esc(fmtDate(todayStr(new Date(f.tiles.at)),{month:'short',day:'numeric'}))}`:'⚠️ not saved offline'}${f.notes?' · '+esc(f.notes):''}</span></span>
+  return`<h2>🏡 Private land (satellite maps)</h2>${fs.map(f=>{const vs=placeVisits(f.id);return`<div class="card row" style="gap:10px;align-items:center"><button data-a="farmopen" data-id="${f.id}" style="display:flex;gap:10px;align-items:center;flex:1;min-width:0;background:none;border:0;padding:0;text-align:left;color:var(--tx)"><span style="font-size:24px">🗺️</span><span style="flex:1;min-width:0"><b>${esc(f.name)} ›</b><br><span class="xs mu">${vs.length} visit${vs.length===1?'':'s'} · ${f.tiles?`saved offline ${esc(fmtDate(todayStr(new Date(f.tiles.at)),{month:'short',day:'numeric'}))}`:'⚠️ not saved offline'}${f.notes?' · '+esc(f.notes):''}</span></span></button>
       <button class="btn sm" data-a="farmedit" data-id="${f.id}">✎</button><button class="btn sm" data-a="farmsave" data-id="${f.id}">⬇</button></div>`}).join('')}
     <button class="btn full" data-a="farmnew" style="min-height:50px">＋ Map private land on satellite</button>
     <div class="xs mu" style="margin:6px 2px 14px">Trace the land you have permission to hunt while you have signal; it’s saved for offline. When you hunt there, GPS recognizes it and your route and flushes go on the satellite map.</div>`}
@@ -4526,7 +4550,7 @@ const ACT={
   logtrip:()=>openLogHunt(),
   loghunt:()=>openLogHunt(),logfish:()=>openLogFish(),logspear:()=>openLiveOrPast('sturgeon'),
   huntfinish:d=>{const t=trip(route().id);const h=t&&t.fields.find(f=>f.id===d.id);if(h)openFinishSpot(t,h)},
-  farmnew:()=>openFarmEditor(null),farmedit:d=>{const f=place(d.id);if(f)openFarmEditor(f)},farmsave:d=>{const f=place(d.id);if(f)saveFarmTiles(f).then(()=>render())},
+  farmnew:()=>openFarmEditor(null),farmopen:d=>{const f=place(d.id);if(f)openFarmMap(f)},farmedit:d=>{const f=place(d.id);if(f)openFarmEditor(f)},farmsave:d=>{const f=place(d.id);if(f)saveFarmTiles(f).then(()=>render())},
   satfill:d=>{const t=trip(route().id);const h=t&&t.fields.find(f=>f.id===d.id);const P=h&&huntParcel(t,h);if(P&&P.sat)satRefill(t,P)},
   parcelmore:d=>{const t=trip(route().id);const h=t&&t.fields.find(f=>f.id===d.id);if(h)openParcelMore(t,h)},
   findparcel:d=>{const t=trip(route().id);const h=t&&t.fields.find(f=>f.id===d.id);if(h)autoFindParcel(t,h)},
@@ -4593,7 +4617,7 @@ const ACT={
   rmtracts:()=>confirmSheet('Remove the downloaded WIHA map from this phone? Your parcel history keeps its own copy.','Remove',async()=>{await PDB.del('tracts-data').catch(()=>{});TR=null;delete S.settings.tracts;save();render()}),
   pseason:d=>{ui.pSeason=d.s;render()},
   cmap:d=>openCombinedMap(d.m,ui.pSeason||curSeason()),
-  place:d=>go('place-'+d.id),
+  place:d=>{const f=place(d.id);if(f&&f.kind==='farm'){closeSheet();openFarmMap(f);return}go('place-'+d.id)},
   placeimg:d=>{const P=S.trips.flatMap(t=>t.parcels||[]).find(p=>p.id===d.id);if(P)showImage(P.comp||P.baseImg,P.name||'Parcel')},
   placepage:d=>{const P=S.trips.flatMap(t=>t.parcels||[]).find(p=>p.id===d.id);if(P)showImage(P.pageImg,'Map '+P.map)},
   placesketch:d=>{const t=trip(d.tid);const P=t&&(t.parcels||[]).find(p=>p.id===d.id);if(P)openSketch(t,P,false)},
