@@ -2254,7 +2254,7 @@ async function openPageViewer(t,pi,hunt,opts={}){
     if(poly){circle=poly;Q('#pvUse').disabled=false;Q('#pvHint').innerHTML='✓ Parcel outlined in red. Tap <b>Use parcel</b> — or tap a different one, or <b>Circle parcel</b> to draw it yourself.';drawOverlay()}
     else Q('#pvHint').innerHTML='That spot isn’t a colored parcel. Tap inside the yellow/orange parcel — or use <b>Circle parcel</b>.'});
   Q('#pvUse').onclick=async()=>{if(!circle)return;Q('#pvUse').disabled=true;Q('#pvUse').textContent='Working…';
-    try{if(hunt&&t.type==='upland'){const old=huntParcel(t,hunt);if(old){t.parcels=t.parcels.filter(x=>x!==old)}const P=await buildParcel(t,pi,circle,size,hunt);P.verified=1;save();ov.close();openParcelPage(t,hunt.id);toast('● Parcel set — your route and flushes are marked on it',[],3500)}else{await makeParcel(t,pi,circle,size,hunt);ov.close()}}catch(e){toast('Could not make parcel: '+(e.message||e),[],6000);Q('#pvUse').disabled=false;Q('#pvUse').textContent='Use parcel ›'}};
+    try{if(hunt&&t.type==='upland'){const old=huntParcel(t,hunt);if(old){t.parcels=t.parcels.filter(x=>x!==old)}const P=await buildParcel(t,pi,circle,size,hunt);P.verified=1;save();ov.close();openParcelPage(t,hunt.id);if(hunt.autoName||/^Parcel \d+$/.test(hunt.name))setTimeout(()=>openRenameParcel(t,hunt,P),350);else toast('● Parcel set — your route and flushes are marked on it',[],3500)}else{await makeParcel(t,pi,circle,size,hunt);ov.close()}}catch(e){toast('Could not make parcel: '+(e.message||e),[],6000);Q('#pvUse').disabled=false;Q('#pvUse').textContent='Use parcel ›'}};
   if(hereXY){
     const cz=opts.manual?null:circleAt(pi,opts.here[0],opts.here[1]);
     if(opts.manual)Q('#pvHint').innerHTML=`📍 The <b style="color:#2f8cff">blue dot</b> is where you are. <b>Tap the colored parcel</b> you’re hunting (zoom with ＋), or use <b>Circle parcel</b>. Wrong map? Tap <b>📄 Pages</b>.`;
@@ -2384,7 +2384,7 @@ function openSketch(t,P,isNew){
   if(Q('#skHist'))Q('#skHist').onclick=async()=>{await finish();ov.close();go('place-'+P.placeId)};
   Q('#skDone2').onclick=()=>Q('#skDone').click();
   Q('#skGps').onclick=()=>{const gp=sketchGps(t,P);if(gp)P.gpsOv=gp;if(!P.gpsOv){toast(S.settings.atlas&&S.settings.atlas.geoV===2?'No GPS track or flush locations for this spot yet':'Still lining the atlas up with GPS — try again in a moment',[],3000);return}P.gpsShow=P.gpsShow===false;Q('#skGps').innerHTML=`📍 GPS route & flush spots: <b>${P.gpsShow===false?'hidden':'shown'}</b>`;save();redraw()};
-  Q('#skPage').onclick=()=>showImage(P.pageImg,`Map ${P.map} — atlas page`);
+  Q('#skPage').onclick=()=>showImage(P.pageImg,`Map ${P.map} — atlas page`);if(!P.pageImg)Q('#skPage').style.display='none';
   Q('#skShare').onclick=async()=>{await finish();const b=await PDB.get(P.comp).catch(()=>null);if(!b)return;const nm=`parcel-${(P.name||'map-'+P.map).replace(/[^\w-]+/g,'-')}-${t.date}.jpg`;
     try{const f=new File([b],nm,{type:'image/jpeg'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:nm});return}}catch(e){if(e&&e.name==='AbortError')return}
     const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=nm;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},3000)};
@@ -2465,27 +2465,30 @@ function huntStartPanel(t){
   const spots=S.spots.filter(s=>s.kind==='area'||s.cat==='Field').slice(0,6).map(s=>s.name);
   const recent=[...new Set(S.trips.flatMap(x=>x.fields.map(f=>f.name)))].slice(0,8);
   const placesN=(S.places||[]).filter(pl=>pl.name&&placeVisits(pl.id).length).sort((a,b)=>(placeVisits(b.id)[0]?.t.date||'').localeCompare(placeVisits(a.id)[0]?.t.date||'')).map(pl=>pl.name);
-  const chips=[...new Set([...sug,...placesN,...spots,...recent])].slice(0,14);
+  const chips=[...new Set([...sug,...farms().map(f=>f.name),...placesN,...spots,...recent])].slice(0,14);
   const hasAtlas=!!S.settings.atlas;const dn=(t.dayNames||{})[cd]||'';
   host.innerHTML=`<div id="hsPrep"></div>${UP&&n===1?`<div class="card" style="padding:12px;margin-bottom:16px;border-color:var(--ac)"><label class="f"><span>📅 Name today’s hunt <span class="mu" style="font-weight:400">(optional)</span></span><input id="hsDay" value="${esc(dn)}" placeholder="e.g. Scott County opener"></label><div class="xs mu" style="margin-top:4px">A name for the whole day — separate from the parcels you hunt.</div></div>`:''}
     <div class="fstep" style="color:var(--ac)">Day ${dayNo(t,cd)} · Parcel ${n}</div>
     <div class="fq">Which parcel are you hunting?</div>
     <button class="pch" id="hsGps"><b>📍</b><span><b>I’m standing in it — use GPS</b><i id="hsGpsTxt">${hasAtlas?'Finds it on your atlas and outlines it':'Uses your phone’s location'}</i></span></button>
+    <button class="pch" id="hsFarm" style="border-color:var(--gr)"><b>🏡</b><span><b>Private land — satellite map</b><i id="hsFarmTxt">${farms().length?farms().length+' saved · or map a new one':'Trace it on the satellite map (with signal)'}</i></span></button>
     <button class="pch" id="hsAtlas" style="border-color:var(--bl)"><b>🗺️</b><span><b>Pick it on the atlas page</b><i>${hasAtlas?'Works with no cell service — choose the map, tap your parcel':'Load your atlas in Settings first (one time, with signal)'}</i></span></button>
     ${chips.length?`<div class="fstep" style="margin-top:14px">…or pick one you’ve hunted</div><div class="chips">${chips.map(c=>`<button class="chip" data-hn="${esc(c)}">${esc(c)}</button>`).join('')}</div>`:''}
     <div class="fstep" style="margin-top:14px">…or type its name</div>
     <input id="hsName" placeholder="e.g. Road K walk-in, west half">
     <label class="f" style="margin-top:16px"><span>🐕 Dogs for this parcel</span></label>${dogChipsHtml(sel)}
-    ${hasAtlas?`<label class="row card" style="gap:10px;margin-top:14px;align-items:center"><input type="checkbox" id="hsMap" checked style="width:26px;height:26px;min-height:0;flex:none"><span class="sm"><b>Open the parcel map when I start</b><br><span class="mu">to draw your route and mark flushes</span></span></label>`:''}
+    ${true?`<label class="row card" style="gap:10px;margin-top:14px;align-items:center"><input type="checkbox" id="hsMap" checked style="width:26px;height:26px;min-height:0;flex:none"><span class="sm"><b>Open the parcel map when I start</b><br><span class="mu">to draw your route and mark flushes</span></span></label>`:''}
     <button class="btn pri full" id="hsGo" style="min-height:62px;font-size:19px;margin-top:14px">▶ Start hunting this parcel</button>`;
-  bindDogChips(sel);let useTract=null;
+  bindDogChips(sel);let useTract=null,useFarm=null;
+  $('#hsFarm').onclick=()=>openFarmPicker(f=>{useFarm=f;useTract=null;$('#hsName').value=f.name;$$('[data-hn]',host).forEach(x=>x.classList.remove('on'));$('#hsGps').classList.remove('on');$('#hsFarm').classList.add('on');$('#hsFarmTxt').textContent='✓ '+f.name});
   if(UP)prepStatus().then(st=>{const el=$('#hsPrep');if(el){ui.prepFromStart=1;el.innerHTML=prepCardHtml(st,true)}});
-  const pickChip=b=>{$('#hsName').value=b?b.dataset.hn:'';useTract=null;$$('[data-hn]',host).forEach(x=>x.classList.toggle('on',x===b));$('#hsGps').classList.remove('on')};
+  const pickChip=b=>{$('#hsName').value=b?b.dataset.hn:'';useTract=null;useFarm=b?farms().find(f=>f.name===b.dataset.hn)||null:null;if($('#hsFarm'))$('#hsFarm').classList.remove('on');$$('[data-hn]',host).forEach(x=>x.classList.toggle('on',x===b));$('#hsGps').classList.remove('on')};
   $$('[data-hn]',host).forEach(b=>b.onclick=()=>pickChip(b));
   $('#hsName').oninput=()=>{useTract=null;$$('[data-hn]',host).forEach(x=>x.classList.remove('on'));$('#hsGps').classList.remove('on')};
   $('#hsGps').onclick=async()=>{const g=$('#hsGps'),tx=$('#hsGpsTxt');pickChip(null);g.classList.add('on');if($('#hsMap'))$('#hsMap').checked=true;
     if(!pos||Date.now()-pos.t>120000){startGPS();tx.textContent='Getting a GPS fix… (can take a minute with no signal)';for(let i=0;i<40&&(!pos||Date.now()-pos.t>120000);i++)await new Promise(r=>setTimeout(r,500))}
     if(!pos||Date.now()-pos.t>120000){tx.innerHTML='No GPS fix yet — use <b>🗺️ Pick it on the atlas page</b> below, or type a name';g.classList.remove('on');return}
+    {const fa=farmAt(pos.lat,pos.lng);if(fa){useFarm=fa;$('#hsName').value=fa.name;tx.innerHTML=`✓ You’re on <b>${esc(fa.name)}</b> (your private land)`;return}}
     try{await loadTracts()}catch(e){}const tr=TR?tractAt(pos.lat,pos.lng):null;
     if(tr&&!isClosedKind(tr)){useTract=tr;$('#hsName').value=tractTitle(tr);tx.innerHTML=`✓ You’re in <b>${esc(tractTitle(tr))}</b> · ${esc(tractSub(tr))}`;return}
     if(hasAtlas){tx.textContent='Finding your atlas page…';try{await ensureAtlasGeo(true)}catch(e){}const hit=atlasHere(pos.lat,pos.lng);
@@ -2495,10 +2498,10 @@ function huntStartPanel(t){
   const go=how=>{const nm=$('#hsName').value.trim()||(how==='atlas'?`Parcel ${n}`:`Parcel ${n}`);const dv=$('#dogNew')&&$('#dogNew').value.trim();if(dv)sel.add(dv);
     if($('#hsDay')){const v=$('#hsDay').value.trim();t.dayNames=t.dayNames||{};if(v)t.dayNames[cd]=v;else delete t.dayNames[cd]}
     const h=startHunt(t,nm,[...sel]);const pl=(S.places||[]).find(p=>p.name&&(p.name===nm||nm.startsWith(p.name+' (')));if(pl){h.placeId=pl.id;save()}
-    if(useTract)linkHuntToTract(t,h,useTract);const wantMap=how!=='atlas'&&$('#hsMap')&&$('#hsMap').checked;if(how==='atlas'&&!$('#hsName').value.trim())h.autoName=1;
+    if(useTract)linkHuntToTract(t,h,useTract);if(useFarm){h.placeId=useFarm.id;save()}const wantMap=useFarm?true:how!=='atlas'&&$('#hsMap')&&$('#hsMap').checked;if(how==='atlas'&&!$('#hsName').value.trim())h.autoName=1;
     syncWakeLock();vib();closeFlowScreen();ui.openHunts[h.id]=true;ui.focusHunt=ui.focusHunt||{};delete ui.focusHunt[t.id];render();window.scrollTo({top:0,behavior:'smooth'});
     if(how==='atlas')setTimeout(()=>{openParcelPage(t,h.id);openAtlasPicker(t,h,true)},250);
-    else if(wantMap)setTimeout(()=>{openParcelPage(t,h.id);autoFindParcel(t,h)},250);else{openParcelPage(t,h.id);toast(`▶ ${dsLabel(t,h)} started — tap ＋ Flush when birds get up`,[],3000)}};
+    else if(wantMap||useFarm)setTimeout(()=>{openParcelPage(t,h.id);autoFindParcel(t,h)},250);else{openParcelPage(t,h.id);toast(`▶ ${dsLabel(t,h)} started — tap ＋ Flush when birds get up`,[],3000)}};
   $('#hsGo').onclick=()=>go('go');
 }
 function huntDonePanel(t){
@@ -2589,7 +2592,7 @@ const circleCenter=c=>{let x=0,y=0;c.forEach(p=>{x+=p[0];y+=p[1]});return[x/c.le
 const circleR=(c,ctr)=>Math.max(6,...c.map(p=>Math.hypot(p[0]-ctr[0],p[1]-ctr[1])));
 const place=id=>S.places.find(p=>p.id===id);
 const placeName=pl=>pl.name||(pl.tract?(pl.tract.n||`${TL(pl.tract.k).label} ${pl.tract.c?pl.tract.c+' Co. ':''}#${String(pl.tract.id).split(':')[1]}`):`Map ${pl.map} parcel`);
-const placeWhere=pl=>[pl.map?`Map ${pl.map}`:'',pl.tract?`${TL(pl.tract.k).label}${pl.tract.a?' · '+pl.tract.a.toLocaleString()+' ac':''}`:'',pl.counties&&pl.counties.length?pl.counties[0]+' Co.':''].filter(Boolean).join(' · ');
+const placeWhere=pl=>pl.kind==='farm'?'Private land'+(pl.tiles?' · saved offline':''):[pl.map?`Map ${pl.map}`:'',pl.tract?`${TL(pl.tract.k).label}${pl.tract.a?' · '+pl.tract.a.toLocaleString()+' ac':''}`:'',pl.counties&&pl.counties.length?pl.counties[0]+' Co.':''].filter(Boolean).join(' · ');
 function findPlaceFor(P){if(!P.circle)return null;const c=circleCenter(P.circle),r=circleR(P.circle,c);let best=null,bd=Infinity;
   S.places.forEach(pl=>{if(!pl.circle||String(pl.map)!==String(P.map))return;const d=Math.hypot(pl.center[0]-c[0],pl.center[1]-c[1]);const lim=Math.max(14,Math.min(r,pl.r)*0.9);if(d<lim&&d<bd){bd=d;best=pl}});return best}
 function newPlaceFrom(P,size){const c=circleCenter(P.circle);const pl={id:uid(),name:(P.name||'').replace(/\s*\((?:other side|[NSEW]{1,2} side)\)$/i,''),map:P.map,page:P.page,atlas:P.atlas,center:c,r:circleR(P.circle,c),circle:P.circle,pageW:size?size.w:(P.pageW||null),counties:P.counties||[],notes:'',created:Date.now()};S.places.push(pl);return pl}
@@ -2665,7 +2668,7 @@ function vParcelsAll(){
   const maps=[...new Set(rows.filter(r=>r.pl.circle).map(r=>String(r.pl.map)))].sort((a,b)=>(+a||0)-(+b||0));
   const gpsRows=rows.filter(r=>r.pl.tract||r.vs.some(v=>(v.h&&v.h.track&&v.h.track.length>1)));
   const tot=statsFor(shown.flatMap(r=>r.inS));
-  return`<div class="wrap">${pageHead('Parcels hunted','Parcels',"Every parcel you've hunted, season by season",{home:true})}
+  return`<div class="wrap">${pageHead('Parcels hunted','Parcels',"Every parcel you've hunted, season by season",{home:true})}${farmsSectionHtml()}
   <div class="scroll-x" style="margin-bottom:12px">${[...seasons,'all'].map(s=>`<button class="chip ${s===sea?'on':''}" data-a="pseason" data-s="${s}">${s==='all'?'All seasons':s}</button>`).join('')}</div>
   ${!rows.length?`<div class="empty"><b>🗺️</b>No parcels yet.<br>On an upland hunt, tap <b style="display:inline;font-size:inherit">🗺️ Add parcel map</b> to circle the parcel on the atlas. Every parcel you mark shows up here, with its history across seasons.</div>`:`
   <div class="stat-cards">
@@ -3018,12 +3021,14 @@ async function remindPrep(t){if(!t||t.type!=='upland'||S.active!==t.id)return;co
 
 /* ===== v49: when a parcel is finished, save a zoomed picture of it with the GPS route and flushes ===== */
 const autoImgBusy=new Set();
-async function autoParcelImage(t,h,quiet){if(!t||!h||t.type!=='upland'||autoImgBusy.has(h.id))return;const A=S.settings.atlas;if(!A)return;
+async function autoParcelImage(t,h,quiet){if(!t||!h||t.type!=='upland'||autoImgBusy.has(h.id))return;const A=S.settings.atlas||{};
   const pts=(h.track||[]).map(p=>[p[0],p[1]]).concat(t.events.filter(e=>e.huntId===h.id&&e.lat!=null).map(e=>[e.lat,e.lng]));if(!pts.length)return;
   autoImgBusy.add(h.id);try{
-    try{if(!(await atlasReady()))return}catch(e){return}
-    await ensureAtlasGeo(true);try{await loadTracts()}catch(e){}
     let P=huntParcel(t,h);
+    if(!P||!P.sat){const ar=await atlasReady().catch(()=>false);
+     if(ar){await ensureAtlasGeo(true);try{await loadTracts()}catch(e){}}
+     if(!P&&(!ar||!atlasHere(pts[0][0],pts[0][1]))){const fa=farmAt(pts[0][0],pts[0][1]);P=await buildSatParcel(t,h,fa,pts);P.auto=1}
+     else if(!ar&&!P)return}
     if(!P){const la=pts.reduce((s,p)=>s+p[0],0)/pts.length,lo=pts.reduce((s,p)=>s+p[1],0)/pts.length;
       const fl=t.events.find(e=>e.huntId===h.id&&e.lat!=null);const anchor=h.track&&h.track.length?[h.track[0][0],h.track[0][1]]:fl?[fl.lat,fl.lng]:[la,lo];
       const hit=atlasHere(la,lo)||atlasHere(anchor[0],anchor[1]);if(!hit)return;const G=A.geo[hit.i];const size=await pageSize(hit.i);
@@ -3037,7 +3042,7 @@ async function autoParcelImage(t,h,quiet){if(!t||!h||t.type!=='upland'||autoImgB
     // caption band under the picture
     const st=huntStats(t,h);const band=Math.round(c.width*0.105);const o=document.createElement('canvas');o.width=c.width;o.height=c.height+band;const x=o.getContext('2d');
     x.fillStyle='#fff';x.fillRect(0,0,o.width,o.height);x.drawImage(c,0,0);x.fillStyle='#14160f';x.font=`700 ${Math.round(band*0.27)}px system-ui,-apple-system,sans-serif`;x.fillText(`${h.name}`,band*0.3,c.height+band*0.33);
-    {const info=`${fmtDate(dayOf(h.start),{weekday:'short',month:'short',day:'numeric',year:'numeric'})} · ${fmtT(h.start)}–${fmtT(h.end||Date.now())} · ${huntStatTxt(st)}${(h.dogs||[]).length?' · '+h.dogs.join(', '):''} · Map ${P.map}`;let fs=Math.round(band*0.19);x.font=`500 ${fs}px system-ui,-apple-system,sans-serif`;while(fs>10&&x.measureText(info).width>o.width-band*0.6){fs--;x.font=`500 ${fs}px system-ui,-apple-system,sans-serif`}x.fillStyle='#474b3e';x.fillText(info,band*0.3,c.height+band*0.6)}
+    {const info=`${fmtDate(dayOf(h.start),{weekday:'short',month:'short',day:'numeric',year:'numeric'})} · ${fmtT(h.start)}–${fmtT(h.end||Date.now())} · ${huntStatTxt(st)}${(h.dogs||[]).length?' · '+h.dogs.join(', '):''} · ${P.sat?'Satellite: Esri World Imagery':'Map '+P.map}`;let fs=Math.round(band*0.19);x.font=`500 ${fs}px system-ui,-apple-system,sans-serif`;while(fs>10&&x.measureText(info).width>o.width-band*0.6){fs--;x.font=`500 ${fs}px system-ui,-apple-system,sans-serif`}x.fillStyle='#474b3e';x.fillText(info,band*0.3,c.height+band*0.6)}
     {let lx=band*0.3;const ly=c.height+band*0.9;const fs=Math.round(band*0.22);x.font=`600 ${fs}px system-ui,-apple-system,sans-serif`;x.lineWidth=fs*0.35;x.setLineDash([fs*0.5,fs*0.35]);x.strokeStyle=MY_COLOR;x.beginPath();x.moveTo(lx,ly-fs*0.35);x.lineTo(lx+fs*2,ly-fs*0.35);x.stroke();x.setLineDash([]);lx+=fs*2.4;x.fillStyle='#474b3e';x.fillText('GPS route',lx,ly);lx+=x.measureText('GPS route').width+fs*1.2;
       [['flush','flush'],['harvest','bird down'],['seen','no birds / sign']].forEach(([k,l])=>{const d=PMARKS.find(m=>m[0]===k);if(!d||!(P.gpsOv.marks||[]).some(m=>m.t===k))return;x.beginPath();x.arc(lx+fs*0.45,ly-fs*0.35,fs*0.45,0,7);x.fillStyle=d[3];x.fill();x.lineWidth=2;x.strokeStyle='#000';x.stroke();lx+=fs*1.2;x.fillStyle='#474b3e';x.fillText(l,lx,ly);lx+=x.measureText(l).width+fs*1.2})}
     const old=P.comp;P.comp=await canvasToPhoto(c,0.88);if(old&&old!==P.comp)delPhotos([old]);
@@ -3061,34 +3066,117 @@ function openSpeciesBirds(key){const H=(ui._stH||[]).filter(({e})=>key==='*'||[e
 
 /* ===== v50: find the parcel from GPS, then ask "is this it?" before it becomes the active parcel ===== */
 async function autoFindParcel(t,h){
-  if(!S.settings.atlas){openParcelPage(t,h.id);toast('Load your atlas in Settings to put parcels on the map',[],3500);return}
+  {const fpl=h.placeId&&place(h.placeId);if(fpl&&fpl.kind==='farm'){toast('🛰️ Opening the satellite map…',[],3000);const P=await buildSatParcel(t,h,fpl);P.verified=1;save();openParcelPage(t,h.id);toast(`● ${fpl.name} is your active parcel — route and flushes mark on it`,[],3500);return}
+   const g0=gpsFor(t,h);const fa=g0&&farmAt(g0[0],g0[1]);if(fa){h.placeId=fa.id;if(/^(Parcel \d+|Map \S+ parcel)$/.test(h.name)){h.name=fa.name;t.events.forEach(e=>{if(e.huntId===h.id)e.field=h.name})}const P=await buildSatParcel(t,h,fa);verifyParcel(t,h,P,{why:`your private land “${fa.name}”`,here:g0,shared:false});return}
+   if(!S.settings.atlas){openParcelPage(t,h.id);notInAtlas(t,h,g0);return}}
   const same=S.trips.flatMap(x=>(x.parcels||[]).map(p=>({x,p}))).filter(o=>o.p.huntId!==h.id&&!o.p.rejected&&((h.placeId&&o.p.placeId===h.placeId)||(o.p.name&&o.p.name===h.name))).sort((a,b)=>(b.p.created||0)-(a.p.created||0))[0];
   if(same){const P=copyParcel(t,same.p,h,true);verifyParcel(t,h,P,{why:`your map of ${h.name} from ${fmtDate(same.x.date,{month:'short',day:'numeric',year:'numeric'})}`,shared:true});return}
-  const g=gpsFor(t,h);if(!g){if(!pos)startGPS();toast('No GPS fix yet — pick the parcel on the atlas page',[],3500);openAtlasPicker(t,h,true);return}
+  const g=gpsFor(t,h);if(!g){if(!pos)startGPS();notInAtlas(t,h,null);return}
   toast('📍 Finding your parcel on the atlas…',[],4000);
   try{await ensureAtlasGeo(true)}catch(e){}try{await loadTracts()}catch(e){}
-  const pages=atlasPagesAt(g[0],g[1]);if(!pages.length){toast('Your location isn’t on any page of this atlas — pick the map yourself',[],4000);openAtlasPicker(t,h,true);return}
+  const pages=atlasPagesAt(g[0],g[1]);if(!pages.length){notInAtlas(t,h,g);return}
   const hit=pages[0];const cz=circleAt(hit.i,g[0],g[1]);let circle=cz&&cz.circle,why=cz&&cz.why;
   if(!circle){try{circle=await pickParcelAt(hit.i,hit.x,hit.y)}catch(e){}why='the colored walk-in parcel at your GPS position'}
   S.settings.atlasRecent=[hit.i,...(S.settings.atlasRecent||[]).filter(x=>x!==hit.i)].slice(0,8);
   if(!circle){openParcelPage(t,h.id);openPageViewer(t,hit.i,h,{here:[g[0],g[1]],src:g[2],manual:true});toast(`You’re on Map ${hit.map} — tap your parcel to outline it`,[],4000);return}
   const size=await pageSize(hit.i);const P=await buildParcel(t,hit.i,circle,size,h);P.auto=1;save();verifyParcel(t,h,P,{why,here:g,pi:hit.i})}
 function verifyParcel(t,h,P,o){
-  const ov=fullOverlay(`<div class="fohead"><span style="width:60px"></span><div style="flex:1;text-align:center"><b>Is this your parcel?</b><div class="xs mu">Map ${esc(P.map)}${(P.counties||[]).length?' · '+esc(P.counties.join(', ')):''}</div></div><span style="width:60px"></span></div>
+  const ov=fullOverlay(`<div class="fohead"><span style="width:60px"></span><div style="flex:1;text-align:center"><b>Is this your parcel?</b><div class="xs mu">${P.sat?'Satellite map':'Map '+esc(P.map)}${(P.counties||[]).length?' · '+esc(P.counties.join(', ')):''}</div></div><span style="width:60px"></span></div>
     <div class="foscroll" style="padding:12px"><div class="sm" style="margin-bottom:8px">Found <b>${esc(o.why||'a parcel')}</b>, outlined in red${o.here?' — the blue dot is you':''}.</div>
       <canvas id="vpC" style="width:100%;display:block;border-radius:12px;border:2px solid var(--line);background:#eee;min-height:200px"></canvas>
       <div class="card sm" style="margin-top:10px;border-color:var(--gr)">If you tap <b>Yes</b>, this becomes your <b>active parcel</b>: your GPS route and every flush you log will be marked on it.</div></div>
     <div class="fofoot"><button class="btn" id="vpNo" style="flex:1;min-height:60px">✗ No — I’ll pick it</button><button class="btn pri" id="vpYes" style="flex:1.3;min-height:60px;font-size:18px">✓ Yes, that’s it</button></div>`);
   (async()=>{try{const b=await PDB.get(P.baseImg);const u=URL.createObjectURL(b);const im=new Image();await new Promise((r,j)=>{im.onload=r;im.onerror=j;im.src=u});const c=ov.querySelector('#vpC');c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext('2d');x.drawImage(im,0,0);URL.revokeObjectURL(u);
-    const G=o.here&&S.settings.atlas.geo&&S.settings.atlas.geo[P.page];if(G){const[px,py]=geoToPage(G,o.here[0],o.here[1]);const X=(px-P.crop.x)/P.crop.w*c.width,Y=(py-P.crop.y)/P.crop.h*c.height;const r=c.width/70;x.beginPath();x.arc(X,Y,r*2.2,0,7);x.fillStyle='rgba(47,140,255,.25)';x.fill();x.beginPath();x.arc(X,Y,r,0,7);x.fillStyle='#2f8cff';x.fill();x.lineWidth=r/3;x.strokeStyle='#fff';x.stroke()}}catch(e){}})();
+    const G=o.here&&!P.sat&&S.settings.atlas&&S.settings.atlas.geo&&S.settings.atlas.geo[P.page];if(G||(o.here&&P.sat)){let X,Y;if(P.sat){const[nx,ny]=satNorm(P,o.here[0],o.here[1]);X=nx*c.width;Y=ny*c.height}else{const[px,py]=geoToPage(G,o.here[0],o.here[1]);X=(px-P.crop.x)/P.crop.w*c.width;Y=(py-P.crop.y)/P.crop.h*c.height}const r=c.width/70;x.beginPath();x.arc(X,Y,r*2.2,0,7);x.fillStyle='rgba(47,140,255,.25)';x.fill();x.beginPath();x.arc(X,Y,r,0,7);x.fillStyle='#2f8cff';x.fill();x.lineWidth=r/3;x.strokeStyle='#fff';x.stroke()}}catch(e){}})();
   ov.querySelector('#vpYes').onclick=()=>{P.verified=1;save();ov.close();openParcelPage(t,h.id);toast('● Active parcel — your route and flushes are being marked',[],3500)};
-  ov.querySelector('#vpNo').onclick=()=>{dropParcel(t,P,o.shared);ov.close();openParcelPage(t,h.id);repickParcel(t,h,o.here)}}
+  ov.querySelector('#vpNo').onclick=()=>{const wasSat=!!P.sat;dropParcel(t,P,o.shared);ov.close();openParcelPage(t,h.id);if(wasSat)notInAtlas(t,h,o.here);else repickParcel(t,h,o.here)}}
 function dropParcel(t,P,shared){if(!P)return;if(!shared&&!P.auto)P.rejected=1;if(!shared)delParcelImgs(P);t.parcels=(t.parcels||[]).filter(x=>x!==P);(t.fields||[]).forEach(f=>{if(f.parcelId===P.id)f.parcelId=null});save()}
 async function repickParcel(t,h,here){const P=huntParcel(t,h);
-  const go2=async()=>{if(P)dropParcel(t,P,true);refreshParcelPage();const g=here||gpsFor(t,h);
+  const go2=async()=>{const wasSat=P&&P.sat;if(P)dropParcel(t,P,true);refreshParcelPage();const g=here||gpsFor(t,h);if(wasSat){notInAtlas(t,h,g);return}
     if(g&&S.settings.atlas){try{await ensureAtlasGeo(true)}catch(e){}const pages=atlasPagesAt(g[0],g[1]);if(pages.length){openPageViewer(t,pages[0].i,h,{here:[g[0],g[1]],src:g[2],manual:true});return}}
     openAtlasPicker(t,h,true)};
   if(P&&((P.strokes||[]).length||(P.marks||[]).length))confirmSheet('Pick a different parcel? The lines and marks you drew on this map will be removed (your flushes stay).','Pick another',go2);else go2()}
+
+/* ===== v51: private land — satellite parcel maps (traced once at home, saved for offline) ===== */
+const SAT_URL=(z,x,y)=>`${ESRI}World_Imagery/MapServer/tile/${z}/${y}/${x}`;
+const mWX=(lng,z)=>(lng+180)/360*256*2**z;
+const mWY=(lat,z)=>{const s=Math.sin(lat*Math.PI/180);return(0.5-Math.log((1+s)/(1-s))/(4*Math.PI))*256*2**z};
+async function satTile(z,x,y,netOK=true){const u=SAT_URL(z,x,y);try{const c=await caches.open('fieldlog-tiles');let r=await c.match(u);if(!r){if(!netOK||!navigator.onLine)return null;r=await fetch(u,{mode:'cors'});if(!r.ok)return null;await c.put(u,r.clone())}return await createImageBitmap(await r.blob())}catch(e){return null}}
+const farms=()=>(S.places||[]).filter(p=>p.kind==='farm');
+function farmAt(lat,lng){return farms().find(f=>f.bnd&&f.bnd.length>2&&ringHas(f.bnd.map(([a,b])=>[b,a]),lng,lat))||null}
+function llBox(pts){let s=90,w=180,n=-90,e=-180;pts.forEach(([a,b])=>{s=Math.min(s,a);n=Math.max(n,a);w=Math.min(w,b);e=Math.max(e,b)});return{s,w,n,e}}
+function satFrame(b,pad=0.35){const cl=Math.cos((b.s+b.n)/2*Math.PI/180);let dLa=Math.max(b.n-b.s,0.004),dLo=Math.max(b.e-b.w,0.004/cl);const m=Math.max(dLa,dLo*cl);dLa=Math.max(dLa,m*0.85)*(1+pad);dLo=Math.max(dLo,m*0.85/cl)*(1+pad);
+  const cLa=(b.s+b.n)/2,cLo=(b.w+b.e)/2;const S2={s:cLa-dLa/2,n:cLa+dLa/2,w:cLo-dLo/2,e:cLo+dLo/2};let z=18;
+  for(;z>10;z--){const w=mWX(S2.e,z)-mWX(S2.w,z),hh=mWY(S2.s,z)-mWY(S2.n,z);if(w<=1500&&hh<=1500)break}
+  const x0=Math.floor(mWX(S2.w,z)),y0=Math.floor(mWY(S2.n,z));return{z,x0,y0,w:Math.ceil(mWX(S2.e,z))-x0,h:Math.ceil(mWY(S2.s,z))-y0}}
+const satNorm=(P,lat,lng)=>{const f=P.sat;return[+((mWX(lng,f.z)-f.x0)/f.w).toFixed(4),+((mWY(lat,f.z)-f.y0)/f.h).toFixed(4)]};
+async function renderSat(f,bnd){const c=document.createElement('canvas');c.width=f.w;c.height=f.h;const x=c.getContext('2d');x.fillStyle='#d9dcd2';x.fillRect(0,0,f.w,f.h);let miss=0,n=0;
+  const tx0=Math.floor(f.x0/256),ty0=Math.floor(f.y0/256),tx1=Math.floor((f.x0+f.w)/256),ty1=Math.floor((f.y0+f.h)/256);
+  for(let ty=ty0;ty<=ty1;ty++)for(let tx=tx0;tx<=tx1;tx++){n++;const im=await satTile(f.z,tx,ty);if(im)x.drawImage(im,tx*256-f.x0,ty*256-f.y0);else miss++}
+  if(miss){x.strokeStyle='rgba(0,0,0,.12)';x.lineWidth=1;for(let g=0;g<f.w;g+=60){x.beginPath();x.moveTo(g,0);x.lineTo(g,f.h);x.stroke()}for(let g=0;g<f.h;g+=60){x.beginPath();x.moveTo(0,g);x.lineTo(f.w,g);x.stroke()}}
+  if(bnd&&bnd.length>2){x.beginPath();bnd.forEach(([a,b],i)=>{const px=mWX(b,f.z)-f.x0,py=mWY(a,f.z)-f.y0;i?x.lineTo(px,py):x.moveTo(px,py)});x.closePath();x.lineWidth=Math.max(4,f.w/300);x.strokeStyle='#000';x.stroke();x.lineWidth=Math.max(2.5,f.w/420);x.strokeStyle='#ff2a2a';x.setLineDash([f.w/60,f.w/110]);x.stroke();x.setLineDash([])}
+  // scale bar
+  {const lat=(f.y0+f.h/2);const latDeg=180/Math.PI*Math.atan(Math.sinh(Math.PI-2*Math.PI*lat/(256*2**f.z)));const mpp=156543.03*Math.cos(latDeg*Math.PI/180)/2**f.z;const ft=[264,528,1320,2640].find(v=>v*0.3048/mpp>f.w*0.12)||2640;const L=ft*0.3048/mpp;
+   const lab=ft>=1320?(ft/5280===0.25?'¼ mi':ft/5280===0.5?'½ mi':'1 mi'):ft+' ft';const X=f.w*0.04,Y=f.h*0.95;x.fillStyle='rgba(255,255,255,.85)';x.fillRect(X-8,Y-f.w*0.045,L+16+f.w*0.09,f.w*0.06);x.fillStyle='#000';x.fillRect(X,Y-6,L,6);x.font=`700 ${Math.round(f.w*0.028)}px system-ui,sans-serif`;x.fillText(lab,X+L+8,Y)}
+  return{canvas:c,missing:miss,total:n}}
+async function buildSatParcel(t,h,farm,pts){const bnd=farm&&farm.bnd;const b=llBox(bnd&&bnd.length>2?bnd:pts);const f=satFrame(b);const r=await renderSat(f,bnd);const baseImg=await canvasToPhoto(r.canvas,0.88);
+  const P={id:uid(),sat:f,map:'Satellite',counties:[],circle:null,crop:null,pageImg:null,baseImg,comp:null,aspect:f.h/f.w,strokes:[],marks:[],labels:[],order:[],name:h?h.name:(farm?farm.name:''),crops:[],around:{},notes:'',created:Date.now(),huntId:h?h.id:null,placeId:farm?farm.id:null,noPlace:!farm,satMissing:r.missing,satTotal:r.total};
+  t.parcels=t.parcels||[];t.parcels.push(P);if(h){h.parcelId=P.id;if(farm)h.placeId=farm.id}save();return P}
+async function satRefill(t,P){if(!navigator.onLine){toast('Needs signal to download the satellite picture',[],3000);return}toast('🛰️ Downloading the satellite picture…',[],4000);const farm=P.placeId&&place(P.placeId);
+  const r=await renderSat(P.sat,farm&&farm.bnd);const old=P.baseImg;P.baseImg=await canvasToPhoto(r.canvas,0.88);P.satMissing=r.missing;if(old)delPhotos([old]);save();refreshTrip(t);toast(r.missing?`Got most of it — ${r.missing} piece${r.missing>1?'s':''} still missing`:'✓ Satellite picture filled in',[],3000)}
+async function saveFarmTiles(pl){const b=llBox(pl.bnd);const pad=0.4;const dLa=(b.n-b.s)*pad+0.003,dLo=(b.e-b.w)*pad+0.004;const B={s:b.s-dLa,n:b.n+dLa,w:b.w-dLo,e:b.e+dLo};
+  const list=[];for(let z=13;z<=17;z++){const x0=Math.floor(mWX(B.w,z)/256),x1=Math.floor(mWX(B.e,z)/256),y0=Math.floor(mWY(B.n,z)/256),y1=Math.floor(mWY(B.s,z)/256);for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)list.push([z,x,y])}
+  if(list.length>900){toast('That area is very large — trace a smaller boundary',[],3500);return false}
+  if(!navigator.onLine){toast('Needs signal — save it offline when you’re back in service',[],3500);return false}
+  const c=await caches.open('fieldlog-tiles');let ok=0;for(let i=0;i<list.length;i++){const[z,x,y]=list[i];const u=SAT_URL(z,x,y);if(i%10===0)toast(`🛰️ Saving ${pl.name} for offline… ${Math.round(i/list.length*100)}%`,[],5000);
+    try{if(await c.match(u)){ok++;continue}const r=await fetch(u,{mode:'cors'});if(r.ok){await c.put(u,r);ok++}}catch(e){}}
+  pl.tiles={n:ok,of:list.length,at:Date.now()};save();toast(ok>=list.length*0.95?`✓ ${pl.name} saved — the satellite map works with no signal`:`Saved ${ok} of ${list.length} pieces — try again with better signal`,[],4500);return true}
+function openFarmEditor(farm,onSave){const pts=farm&&farm.bnd?farm.bnd.map(x=>[...x]):[];
+  const ov=fullOverlay(`<div class="fohead"><button class="btn sm" id="feX" data-back="1">‹ Cancel</button><div style="flex:1;text-align:center"><b>${farm?'Edit private land':'Map private land'}</b><div class="xs mu">satellite map</div></div><span style="width:70px"></span></div>
+    <div class="fohint" id="feHint">Zoom to the farm, then <b>tap each corner</b> of the land you can hunt. Needs signal (do it at home).</div>
+    <div id="feMap" style="flex:1;min-height:0"></div>
+    <div style="padding:10px 12px;background:var(--bg);border-top:1px solid var(--line)">
+      <div class="row" style="gap:8px;margin-bottom:8px"><button class="btn" id="feUndo" style="flex:1">↶ Undo point</button><button class="btn" id="feClr" style="flex:1">Clear</button><button class="btn" id="feMe" style="flex:1">📍 Me</button></div>
+      <input id="feN" placeholder="Name — e.g. Renick’s farm" value="${esc(farm?farm.name:'')}">
+      <input id="feNo" placeholder="Notes — permission, who to call, gates…" value="${esc(farm&&farm.notes||'')}" style="margin-top:6px">
+      <label class="row" style="gap:8px;margin-top:8px;align-items:center"><input type="checkbox" id="feOff" checked style="width:24px;height:24px;min-height:0;flex:none"><span class="sm">Save the satellite map for use with no signal (a few MB)</span></label>
+      <button class="btn pri full" id="feGo" style="min-height:54px;margin-top:8px;font-size:17px">Save this land</button></div>`);
+  ov.style.display='flex';ov.style.flexDirection='column';const Q=q=>ov.querySelector(q);
+  const m=L.map(Q('#feMap'),{zoomControl:true,attributionControl:true});LAYERS.sat.tiles.forEach(x=>L.tileLayer(x.u,{subdomains:x.s||'abc',maxNativeZoom:x.max,maxZoom:20,crossOrigin:true,opacity:x.op||1,attribution:x.attr||''}).addTo(m));
+  if(pts.length>2)m.fitBounds(pts,{padding:[30,30]});else if(pos)m.setView([pos.lat,pos.lng],16);else{const lp=S.settings.lastPos;m.setView(lp?[lp.lat,lp.lng]:[38.5,-99.5],lp?15:7)}
+  let poly=null,dots=[];const draw=()=>{if(poly)m.removeLayer(poly);dots.forEach(d=>m.removeLayer(d));dots=[];if(pts.length>1)poly=L.polygon(pts,{color:'#ff2a2a',weight:3,fillOpacity:.1}).addTo(m);else poly=null;
+    pts.forEach(p=>dots.push(L.circleMarker(p,{radius:6,color:'#fff',weight:2,fillColor:'#ff2a2a',fillOpacity:1}).addTo(m)));Q('#feHint').innerHTML=pts.length<3?`Zoom to the farm, then <b>tap each corner</b> of the land you can hunt. ${pts.length?pts.length+' point'+(pts.length>1?'s':'')+' so far.':''}`:`✓ ${pts.length} corners. Keep tapping to add more, or name it and tap <b>Save this land</b>.`};
+  m.on('click',e=>{pts.push([+e.latlng.lat.toFixed(6),+e.latlng.lng.toFixed(6)]);draw()});draw();setTimeout(()=>m.invalidateSize(),200);
+  Q('#feUndo').onclick=()=>{pts.pop();draw()};Q('#feClr').onclick=()=>{pts.length=0;draw()};Q('#feMe').onclick=()=>{if(pos)m.setView([pos.lat,pos.lng],17);else{startGPS();toast('Getting a GPS fix…',[],2000)}};
+  Q('#feX').onclick=()=>ov.close();
+  Q('#feGo').onclick=async()=>{const nm=Q('#feN').value.trim();if(pts.length<3){toast('Tap at least 3 corners of the land',[],2500);return}if(!nm){toast('Give it a name',[],2000);Q('#feN').focus();return}
+    const pl=farm||{id:uid(),kind:'farm',created:Date.now(),past:[]};pl.name=nm;pl.bnd=pts.map(x=>[...x]);pl.notes=Q('#feNo').value.trim();const b=llBox(pts);pl.lat=(b.s+b.n)/2;pl.lng=(b.w+b.e)/2;
+    if(!farm){S.places=S.places||[];S.places.push(pl)}save();const off=Q('#feOff').checked;ov.close();if(off)await saveFarmTiles(pl);onSave&&onSave(pl);if(route().v==='parcels')render()}}
+function openFarmPicker(onPick){const fs=farms().map(f=>({f,d:pos?distM(pos.lat,pos.lng,f.lat,f.lng):null})).sort((a,b)=>(a.d??1e12)-(b.d??1e12));
+  openSheet(`<h3>🏡 Private land</h3><div class="sm mu" style="margin-bottom:8px">Pick the land you’re hunting — its satellite map becomes the parcel map.</div>
+    ${fs.map(({f,d})=>`<button class="ocomp" data-fp="${f.id}"><span style="font-size:24px">🏡</span><span style="flex:1;min-width:0"><b>${esc(f.name)}</b><br><span class="xs mu">${d!=null?(d/1609).toFixed(d<16090?1:0)+' mi away · ':''}${f.tiles?'✓ saved for offline':'⚠️ not saved for offline'}</span></span><span class="mu">›</span></button>`).join('')||'<div class="sm mu" style="margin:8px 0">No private land mapped yet.</div>'}
+    <button class="btn full" id="fpNew" style="margin-top:8px;min-height:50px">＋ Map new private land</button>
+    <div class="sheet-acts"><button class="btn" data-a="close">Cancel</button></div>`);
+  $$('[data-fp]').forEach(b=>b.onclick=()=>{closeSheet();onPick(place(b.dataset.fp))});$('#fpNew').onclick=()=>{closeSheet();openFarmEditor(null,pl=>onPick(pl))}}
+function farmsSectionHtml(){const fs=farms();
+  return`<h2>🏡 Private land (satellite maps)</h2>${fs.map(f=>{const vs=placeVisits(f.id);return`<div class="card row" style="gap:10px;align-items:center"><span style="font-size:24px">🏡</span><span style="flex:1;min-width:0"><b>${esc(f.name)}</b><br><span class="xs mu">${vs.length} visit${vs.length===1?'':'s'} · ${f.tiles?`saved offline ${esc(fmtDate(todayStr(new Date(f.tiles.at)),{month:'short',day:'numeric'}))}`:'⚠️ not saved offline'}${f.notes?' · '+esc(f.notes):''}</span></span>
+      <button class="btn sm" data-a="farmedit" data-id="${f.id}">✎</button><button class="btn sm" data-a="farmsave" data-id="${f.id}">⬇</button></div>`}).join('')}
+    <button class="btn full" data-a="farmnew" style="min-height:50px">＋ Map private land on satellite</button>
+    <div class="xs mu" style="margin:6px 2px 14px">Trace the land you have permission to hunt while you have signal; it’s saved for offline. When you hunt there, GPS recognizes it and your route and flushes go on the satellite map.</div>`}
+function notInAtlas(t,h,g){
+  openSheet(`<h3>Not on a walk-in atlas page</h3><div class="sm mu" style="margin-bottom:10px">${g?'Your GPS position isn’t on any atlas page — private land, maybe?':'No GPS fix yet.'}</div>
+    ${farms().length?`<button class="ocomp" id="niFarm"><span style="font-size:24px">🏡</span><span style="flex:1"><b>Pick saved private land</b><br><span class="xs mu">use its satellite map</span></span><span class="mu">›</span></button>`:''}
+    ${g?`<button class="ocomp" id="niSat"><span style="font-size:24px">🛰️</span><span style="flex:1"><b>Satellite map of where I am</b><br><span class="xs mu">${navigator.onLine?'downloads now':'no signal — uses saved pieces, fills in later'}</span></span><span class="mu">›</span></button>`:''}
+    <button class="ocomp" id="niNew"><span style="font-size:24px">✏️</span><span style="flex:1"><b>Trace this land now</b><br><span class="xs mu">needs signal</span></span><span class="mu">›</span></button>
+    ${S.settings.atlas?`<button class="ocomp" id="niAt"><span style="font-size:24px">📄</span><span style="flex:1"><b>Pick it on the atlas anyway</b></span><span class="mu">›</span></button>`:''}
+    <div class="sheet-acts"><button class="btn" data-a="close">Not now</button></div>`);
+  const useFarm=async f=>{h.placeId=f.id;if(/^(Parcel \d+|Map \S+ parcel)$/.test(h.name)){h.name=f.name;t.events.forEach(e=>{if(e.huntId===h.id)e.field=h.name})}const P=await buildSatParcel(t,h,f);P.verified=1;save();openParcelPage(t,h.id);toast(`● ${f.name} is your active parcel`,[],3000)};
+  if($('#niFarm'))$('#niFarm').onclick=()=>{closeSheet();openFarmPicker(useFarm)};
+  if($('#niSat'))$('#niSat').onclick=async()=>{closeSheet();toast('🛰️ Making the satellite map…',[],4000);const d=0.004;const P=await buildSatParcel(t,h,null,[[g[0]-d,g[1]-d*1.3],[g[0]+d,g[1]+d*1.3]]);P.verified=1;save();openParcelPage(t,h.id);toast(P.satMissing?'Map started — the picture fills in when you have signal (⋯ menu)':'● Satellite map active — route and flushes mark on it',[],4000)};
+  $('#niNew').onclick=()=>{closeSheet();openFarmEditor(null,useFarm)};
+  if($('#niAt'))$('#niAt').onclick=()=>{closeSheet();openAtlasPicker(t,h,true)}}
+function openRenameParcel(t,h,P){openSheet(`<h3>Name this parcel</h3><div class="sm mu" style="margin-bottom:8px">${P&&P.map&&!P.sat?'Map '+esc(P.map)+' · ':''}what do you call it?</div><input id="rnI" placeholder="e.g. Road K walk-in, west half" value="${/^Parcel \d+$/.test(h.name)?'':esc(h.name)}"><div class="sheet-acts"><button class="btn" data-a="close">Skip</button><button class="btn pri savebtn" id="rnGo">Save</button></div>`);
+  setTimeout(()=>{const x=$('#rnI');if(x)x.focus()},250);$('#rnGo').onclick=()=>{const v=$('#rnI').value.trim();if(v){h.name=v;delete h.autoName;if(P)P.name=v;t.events.forEach(e=>{if(e.huntId===h.id)e.field=v});save()}closeSheet();refreshTrip(t);toast('● Parcel set — your route and flushes are marked on it',[],3000)}}
 function flashHighlight(){const el=$('.frow.hl');if(el){el.scrollIntoView({block:'center',behavior:'smooth'});setTimeout(()=>{ui.hl=null;el.classList.remove('hl')},3500)}}
 
 /* ---------- delete with undo ---------- */
@@ -3234,8 +3322,9 @@ function parcelPageBody(t,h){const P=huntParcel(t,h);const st=huntStats(t,h);con
     <div class="sm" style="margin:2px 0 10px">${esc(fmtDate(dayOf(h.start),{weekday:'short',month:'short',day:'numeric'}))} · ${fmtT(h.start)}${h.end?'–'+fmtT(h.end):' – now'} · <b>${esc(huntStatTxt(st))}</b>${(h.dogs||[]).length?` · 🐕 ${esc(h.dogs.join(', '))}`:''}</div>
     ${isCur&&P?`<div class="activebar">● ACTIVE PARCEL — your GPS route and flushes are being marked on this map</div>`:''}
     ${P?`<button class="ppmap" data-a="huntmap" data-id="${h.id}"><canvas id="ppMapC"></canvas><span>✏️ Tap the map to draw or add marks</span></button>
-        ${isCur||!h.end?`<button class="linkbtn" data-a="repick" data-id="${h.id}">Wrong parcel? Pick it on the atlas page ›</button>`:''}`
-      :`<div class="card" style="border:2px dashed var(--yl);text-align:center;padding:16px"><div class="sm" style="margin-bottom:10px">${isCur?'No map for this parcel yet.':'No atlas map for this parcel.'}</div><button class="btn pri full" data-a="findparcel" data-id="${h.id}" style="min-height:54px">📍 Find it on the atlas</button>${S.settings.atlas?`<button class="linkbtn" data-a="repick" data-id="${h.id}" style="margin-top:6px">…or pick it myself on the atlas page ›</button>`:''}</div>`}
+        ${isCur||!h.end?`<button class="linkbtn" data-a="repick" data-id="${h.id}">${P.sat?'Wrong land? Choose again ›':'Wrong parcel? Pick it on the atlas page ›'}</button>`:''}`
+      :`<div class="card" style="border:2px dashed var(--yl);text-align:center;padding:16px"><div class="sm" style="margin-bottom:10px">${isCur?'No map for this parcel yet.':'No atlas map for this parcel.'}</div><button class="btn pri full" data-a="findparcel" data-id="${h.id}" style="min-height:54px">📍 Put this parcel on a map</button>${S.settings.atlas?`<button class="linkbtn" data-a="repick" data-id="${h.id}" style="margin-top:6px">…or pick it myself on the atlas page ›</button>`:''}</div>`}
+    ${P&&P.sat&&P.satMissing?`<button class="btn full" data-a="satfill" data-id="${h.id}" style="margin-top:8px">🛰️ Fill in the satellite picture (needs signal)</button>`:''}
     ${desc?`<div class="sm" style="margin:8px 2px">📝 ${esc(desc)}</div>`:''}
     <h2>Flushes (${ev.length})</h2>
     <div class="card" style="padding:4px 8px">${ev.length?ev.map(e=>entryRow(t,e)).join(''):`<div class="sm mu" style="padding:10px 4px">No flushes yet${isCur?' — tap <b>＋ Flush</b> below':''}.</div>`}</div>
@@ -4125,8 +4214,8 @@ function circleAt(pi,lat,lng){const g=S.settings.atlas.geo&&S.settings.atlas.geo
     if(ring.length>3)return{circle:ring,why:`${tractTitle(tr)} (from the KDWP walk-in map)`}}
   return null}
 /* GPS route & flush spots for a parcel sketch, in the sketch's 0–1 picture coordinates */
-function sketchGps(t,P){const A=S.settings.atlas;const g=A&&A.geo&&A.geo[P.page];const h=(t.fields||[]).find(f=>f.id===P.huntId);if(!g||!h||!P.crop)return null;
-  const N=(la,lo)=>{const[x,y]=geoToPage(g,la,lo);return[+((x-P.crop.x)/P.crop.w).toFixed(4),+((y-P.crop.y)/P.crop.h).toFixed(4)]};
+function sketchGps(t,P){const A=S.settings.atlas;const g=A&&A.geo&&A.geo[P.page];const h=(t.fields||[]).find(f=>f.id===P.huntId);if(!h||(!P.sat&&(!g||!P.crop)))return null;
+  const N=P.sat?(la,lo)=>satNorm(P,la,lo):(la,lo)=>{const[x,y]=geoToPage(g,la,lo);return[+((x-P.crop.x)/P.crop.w).toFixed(4),+((y-P.crop.y)/P.crop.h).toFixed(4)]};
   const track=(h.track||[]).map(p=>N(p[0],p[1]));
   const marks=t.events.filter(e=>e.huntId===h.id&&e.lat!=null&&(e.fl||e.h)).map(e=>{const[x,y]=N(e.lat,e.lng);const kill=e.h||(e.fl&&e.fl.shot==='Fell');return{t:kill?'harvest':e.fl&&NONE(e.fl)?'seen':'flush',x,y}});
   if(track.length<2&&!marks.length)return null;return{track,marks}}
@@ -4437,6 +4526,8 @@ const ACT={
   logtrip:()=>openLogHunt(),
   loghunt:()=>openLogHunt(),logfish:()=>openLogFish(),logspear:()=>openLiveOrPast('sturgeon'),
   huntfinish:d=>{const t=trip(route().id);const h=t&&t.fields.find(f=>f.id===d.id);if(h)openFinishSpot(t,h)},
+  farmnew:()=>openFarmEditor(null),farmedit:d=>{const f=place(d.id);if(f)openFarmEditor(f)},farmsave:d=>{const f=place(d.id);if(f)saveFarmTiles(f).then(()=>render())},
+  satfill:d=>{const t=trip(route().id);const h=t&&t.fields.find(f=>f.id===d.id);const P=h&&huntParcel(t,h);if(P&&P.sat)satRefill(t,P)},
   parcelmore:d=>{const t=trip(route().id);const h=t&&t.fields.find(f=>f.id===d.id);if(h)openParcelMore(t,h)},
   findparcel:d=>{const t=trip(route().id);const h=t&&t.fields.find(f=>f.id===d.id);if(h)autoFindParcel(t,h)},
   repick:d=>{const t=trip(route().id);const h=t&&t.fields.find(f=>f.id===d.id);if(h){closeSheet();repickParcel(t,h)}},
